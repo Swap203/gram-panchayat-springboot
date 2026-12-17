@@ -1,0 +1,14 @@
+name: gram-panchayat-psuh-workflow
+on:
+  push:
+    branches: main
+  workflow_dispatch:
+
+jobs:
+  first-job:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hello Github action
+        run: echo "Hello Github action workflow"
+      - name: Bye Github action
+        run: echo "Bye Github action workflow"
