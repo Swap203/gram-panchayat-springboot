@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${@tt.t('Manual Certificate','प्रत्यक्ष दाखला तयार करा')})}"></head>
+<body>
+<th:block th:replace="~{fragments/admin :: side}"></th:block>
+<div class="main">
+  <header th:replace="~{fragments/admin :: top(${@tt.t('Manual Certificate','प्रत्यक्ष दाखला तयार करा')})}"></header>
+  <div class="content">
+    <th:block th:replace="~{fragments/admin :: flash}"></th:block>
+<section class="card">
+  <h2 th:text="'✍️ ' + ${@tt.t('Prepare a certificate at the office','कार्यालयात दाखला तयार करा')}"></h2>
+  <p class="muted" th:text="${@tt.t('For walk-in applicants or old records. Fill the form yourself, choose Marathi, English or both, check the preview and issue. The certificate gets a number, QR code and online verification like any other.','प्रत्यक्ष येणाऱ्या अर्जदारांसाठी किंवा जुन्या नोंदींसाठी. अर्ज स्वतः भरा, मराठी / इंग्रजी / दोन्ही निवडा, पूर्वावलोकन तपासा व दाखला द्या. इतर दाखल्यांप्रमाणेच क्रमांक, QR कोड व ऑनलाइन पडताळणी मिळेल.')}"></p>
+  <div class="manual-types">
+    <a th:each="d : ${docTypes}" th:class="${d.active} ? 'manual-type' : 'manual-type off'" th:href="@{/admin/manual-certificate/{c}(c=${d.code})}">
+      <b th:text="${@tt.f(d,'name')}"></b><small th:text="(${@tt.mr()} ? ${d.nameEn} : ${d.nameMr}) + (${d.active} ? '' : ' · ' + ${@tt.t('not offered online','ऑनलाइन बंद')})"></small></a>
+  </div>
+</section>
+<section class="card" th:if="${!#lists.isEmpty(recent)}">
+  <h2 th:text="${@tt.t('Recently issued manually','अलीकडे प्रत्यक्ष दिलेले दाखले')}"></h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th th:text="${@tt.t('Certificate No.','दाखला क्र.')}"></th><th th:text="${@tt.t('Document','दस्तऐवज')}"></th><th th:text="${@tt.t('Issued to','कोणाला')}"></th><th th:text="${@tt.t('Language','भाषा')}"></th><th th:text="${@tt.t('Date','दिनांक')}"></th><th></th></tr></thead>
+    <tbody><tr th:each="c : ${recent}" th:with="a=${appMap.get(c.applicationId)}" th:class="${c.revoked} ? 'muted'">
+      <td><b th:text="${c.certNo}"></b></td><td th:text="${a != null} ? ${@tt.f(typeMap.get(a.documentTypeId),'name')} : ''"></td><td th:text="${a != null} ? ${a.fullName} : ''"></td>
+      <td th:text="${@tt.certLang(c.languages)}"></td><td th:text="${@tt.date(c.issuedAt)}"></td>
+      <td><a class="btn btn-sm btn-primary" target="_blank" th:href="@{/admin/certificates/{id}(id=${c.id})}">🖨</a></td></tr></tbody>
+  </table></div>
+</section>
+
+  </div>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

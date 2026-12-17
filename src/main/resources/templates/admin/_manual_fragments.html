@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- one manual-certificate field with a Marathi and an English box -->
+<div th:fragment="dualRow(fd)" class="dual-row">
+  <div class="dual-label" th:text="${fd.label(@tt.mr())} + (${fd.required()} ? ' *' : '')"></div>
+  <label th:each="l : ${ {'mr','en'} }" class="dual" th:attr="data-l=${l}"><span class="lg" th:text="${l == 'mr'} ? 'मराठी' : 'English'"></span>
+    <textarea th:if="${fd.type() == 'textarea'}" th:name="'v[' + ${fd.key()} + '][' + ${l} + ']'" rows="2" th:lang="${l}" th:text="${st.val(fd.key(), l)}"></textarea>
+    <input th:unless="${fd.type() == 'textarea'}" th:name="'v[' + ${fd.key()} + '][' + ${l} + ']'" maxlength="1000" th:lang="${l}" th:value="${st.val(fd.key(), l)}">
+  </label>
+</div>
+</html>

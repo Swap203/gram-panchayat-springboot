@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${@tt.t('Dashboard','डॅशबोर्ड')})}"></head>
+<body>
+<th:block th:replace="~{fragments/admin :: side}"></th:block>
+<div class="main">
+  <header th:replace="~{fragments/admin :: top(${@tt.t('Dashboard','डॅशबोर्ड')})}"></header>
+  <div class="content">
+    <th:block th:replace="~{fragments/admin :: flash}"></th:block>
+<div class="kpis">
+  <a class="kpi card" th:href="@{/admin/applications}"><span>📥</span><b th:text="${stats.total}"></b><small th:text="${@tt.t('Total applications','एकूण अर्ज')}"></small></a>
+  <a class="kpi card" th:href="@{/admin/applications(pending=1)}"><span>⏳</span><b th:text="${stats.pending}"></b><small th:text="${@tt.t('Pending','प्रलंबित')}"></small></a>
+  <a class="kpi card" th:href="@{/admin/applications(status='APPROVED')}"><span>✅</span><b th:text="${stats.approved}"></b><small th:text="${@tt.t('Approved','मंजूर')}"></small></a>
+  <a class="kpi card" th:href="@{/admin/applications(status='REJECTED')}"><span>⛔</span><b th:text="${stats.rejected}"></b><small th:text="${@tt.t('Rejected','नामंजूर')}"></small></a>
+  <a class="kpi card" th:href="@{/admin/certificates}"><span>📜</span><b th:text="${stats.generated}"></b><small th:text="${@tt.t('Certificates issued','दिलेले दाखले')}"></small></a>
+  <a class="kpi card" th:href="@{/admin/applications}"><span>👥</span><b th:text="${stats.citizens}"></b><small th:text="${@tt.t('Citizens (unique mobiles)','नागरिक (वेगळे मोबाईल)')}"></small></a>
+  <a class="kpi card" th:href="@{/admin/applications(from=${#temporals.format(#temporals.createToday(),'yyyy-MM-dd')})}"><span>📅</span><b th:text="${stats.today}"></b><small th:text="${@tt.t('Received today','आज प्राप्त')}"></small></a>
+  <a class="kpi card" th:href="@{/admin/messages}"><span>💬</span><b th:text="${stats.messages}"></b><small th:text="${@tt.t('New complaints/messages','नवीन तक्रारी/संदेश')}"></small></a>
+</div>
+<div class="grid2">
+  <section class="card">
+    <h2 th:text="${@tt.t('Applications – last 14 days','अर्ज – मागील १४ दिवस')}"></h2>
+    <div class="bars"><div th:each="t : ${trend}" class="bar" th:title="${t.key} + ': ' + ${t.value}"><i th:style="'height:' + ${t.value * 100 / trendMax} + '%'"></i><small th:text="${t.key.dayOfMonth}"></small><em th:if="${t.value > 0}" th:text="${t.value}"></em></div></div>
+  </section>
+  <section class="card">
+    <h2 th:text="${@tt.t('By certificate type','दाखल्यानुसार')}"></h2>
+    <div th:each="r : ${byType}" class="hbar"><span th:text="${@tt.f(typeMap.get(r[0]),'name')}"></span><div><i th:style="'width:' + ${r[1] * 100 / byTypeMax} + '%'"></i></div><b th:text="${r[1]}"></b></div>
+  </section>
+</div>
+<section class="card">
+  <div class="card-head"><h2 th:text="${@tt.t('Recent applications','अलीकडील अर्ज')}"></h2><a th:href="@{/admin/applications}" th:text="${@tt.t('View all','सर्व पहा')} + ' →'"></a></div>
+  <div th:replace="~{admin/_apps_table :: table(${recent}, ${typeMap})}"></div>
+</section>
+<section class="card quick">
+  <h2 th:text="${@tt.t('Quick actions','झटपट कृती')}"></h2>
+  <a th:if="${@auth.isOfficer()}" class="btn btn-primary" th:href="@{/admin/manual-certificate}" th:text="'✍️ ' + ${@tt.t('Prepare certificate manually','प्रत्यक्ष दाखला तयार करा')}"></a>
+  <a class="btn" th:href="@{/admin/manage/notices/edit}" th:text="'📢 ' + ${@tt.t('Publish notice','सूचना प्रकाशित करा')}"></a>
+  <a class="btn" th:href="@{/admin/manage/events/edit}" th:text="'📅 ' + ${@tt.t('Add event','कार्यक्रम जोडा')}"></a>
+  <a class="btn" th:href="@{/admin/manage/gallery/edit}" th:text="'🖼️ ' + ${@tt.t('New gallery album','नवीन गॅलरी अल्बम')}"></a>
+  <a class="btn" th:href="@{/admin/manage/birthdays/edit}" th:text="'🎂 ' + ${@tt.t('Add birthday','वाढदिवस जोडा')}"></a>
+  <a class="btn" th:href="@{/admin/manage/ads/edit}" th:text="'📣 ' + ${@tt.t('Add advertisement','जाहिरात जोडा')}"></a>
+  <th:block th:if="${@auth.isAdmin()}"><a class="btn" th:href="@{/admin/theme}" th:text="'🎨 ' + ${@tt.t('Change look & layout','रूप व मांडणी बदला')}"></a><a class="btn" th:href="@{/admin/backup}" th:text="'💾 ' + ${@tt.t('Download data backup','डेटा बॅकअप डाउनलोड')}"></a></th:block>
+</section>
+
+  </div>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

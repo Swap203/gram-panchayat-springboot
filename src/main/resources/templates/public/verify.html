@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{verify_title})}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<section th:replace="~{fragments/layout :: pageHead(#{verify_title}, #{verify_intro}, null, null)}"></section>
+<section class="sec"><div class="wrap narrow">
+  <form class="card pad-lg form" method="get" th:action="@{/verify}"><div class="row3 r2"><label><th:block th:text="#{verify_code}"/><input name="code" th:value="${code}" required style="text-transform:uppercase"></label><button class="btn btn-primary" th:text="#{search}"></button></div></form>
+  <th:block th:if="${code != ''}">
+    <div th:if="${cert != null and !cert.revoked}" class="card pad-lg mt verify-ok"><div class="big-ic">✅</div><h2 th:text="#{cert_valid}"></h2>
+      <table class="table"><tr><th th:text="#{cert_no}"></th><td th:text="${cert.certNo}"></td></tr><tr><th th:text="#{document}"></th><td th:text="${@tt.f(dt,'name')}"></td></tr>
+        <tr><th th:text="#{issued_to}"></th><td th:text="${app.fullName}"></td></tr><tr><th th:text="#{issued_on}"></th><td th:text="${@tt.date(cert.issuedAt)}"></td></tr></table></div>
+    <div th:if="${cert != null and cert.revoked}" class="alert alert-error mt" th:text="'⛔ ' + #{cert_revoked}"></div>
+    <div th:if="${cert == null}" class="alert alert-error mt" th:text="'❌ ' + #{cert_invalid}"></div>
+  </th:block>
+</div></section>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

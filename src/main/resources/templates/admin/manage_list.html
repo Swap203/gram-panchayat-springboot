@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${d.label(@tt.mr())})}"></head>
+<body>
+<th:block th:replace="~{fragments/admin :: side}"></th:block>
+<div class="main">
+  <header th:replace="~{fragments/admin :: top(${d.label(@tt.mr())})}"></header>
+  <div class="content">
+    <th:block th:replace="~{fragments/admin :: flash}"></th:block>
+<div class="toolbar-row">
+  <form method="get" class="inline-search" th:action="@{/admin/manage/{k}(k=${d.key()})}"><input name="q" th:value="${q}" th:placeholder="${@tt.t('Search…','शोधा…')}"><button class="btn" th:text="${@tt.t('Search','शोधा')}"></button></form>
+  <a class="btn btn-primary" th:href="@{/admin/manage/{k}/edit(k=${d.key()})}" th:text="'＋ ' + ${@tt.t('Add new','नवीन जोडा')}"></a>
+</div>
+<section class="card"><div class="table-wrap"><table class="table">
+  <thead><tr><th th:each="c : ${d.listCols()}" th:text="${@tt.colLabel(d, c)}"></th><th></th></tr></thead>
+  <tbody>
+    <tr th:each="r : ${rows}">
+      <td th:each="c, st : ${d.listCols()}"><b th:if="${st.first}" th:text="${r.get(c)}"></b><th:block th:unless="${st.first}" th:text="${r.get(c)}"/></td>
+      <td class="actions">
+        <a th:if="${d.media()}" class="btn btn-sm" th:href="@{/admin/media/{id}(id=${r.get('id')})}" th:text="'🖼️ ' + ${@tt.t('Photos','फोटो')}"></a>
+        <a class="btn btn-sm btn-primary" th:href="@{/admin/manage/{k}/edit/{id}(k=${d.key()},id=${r.get('id')})}" th:text="'✏️ ' + ${@tt.t('Edit','संपादन')}"></a>
+        <form method="post" th:action="@{/admin/manage/{k}/delete/{id}(k=${d.key()},id=${r.get('id')})}" th:attr="data-confirm=${@tt.t('Delete permanently?','कायमचे हटवायचे?')}"><button class="btn btn-sm btn-danger">🗑</button></form>
+      </td></tr>
+    <tr th:if="${#lists.isEmpty(rows)}"><td colspan="9" class="muted" th:text="${@tt.t('Nothing here yet. Click Add new.','अद्याप काही नाही. नवीन जोडा वर क्लिक करा.')}"></td></tr>
+  </tbody></table></div>
+  <nav th:replace="~{fragments/admin :: pager(${items})}"></nav></section>
+
+  </div>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

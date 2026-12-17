@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${@tt.t('Issued Certificates','दिलेले दाखले')})}"></head>
+<body>
+<th:block th:replace="~{fragments/admin :: side}"></th:block>
+<div class="main">
+  <header th:replace="~{fragments/admin :: top(${@tt.t('Issued Certificates','दिलेले दाखले')})}"></header>
+  <div class="content">
+    <th:block th:replace="~{fragments/admin :: flash}"></th:block>
+<p th:if="${@auth.isOfficer()}"><a class="btn btn-primary" th:href="@{/admin/manual-certificate}" th:text="'✍️ ' + ${@tt.t('Prepare certificate manually','प्रत्यक्ष दाखला तयार करा')}"></a></p>
+<form class="card filters" method="get" th:action="@{/admin/certificates}"><input name="q" th:value="${q}" th:placeholder="${@tt.t('Certificate no., code, app no. or name','दाखला क्र., कोड, अर्ज क्र. किंवा नाव')}"><button class="btn btn-primary" th:text="${@tt.t('Search','शोधा')}"></button></form>
+<section class="card"><div class="table-wrap"><table class="table">
+  <thead><tr><th th:text="${@tt.t('Certificate No.','दाखला क्र.')}"></th><th th:text="${@tt.t('Document','दस्तऐवज')}"></th><th th:text="${@tt.t('Issued to','कोणाला')}"></th><th th:text="${@tt.t('Issued on','दिनांक')}"></th><th th:text="${@tt.t('Language','भाषा')}"></th><th th:text="${@tt.t('Verify code','पडताळणी कोड')}"></th><th></th></tr></thead>
+  <tbody>
+    <tr th:each="c : ${items}" th:with="a=${appMap.get(c.applicationId)}" th:class="${c.revoked} ? 'muted'">
+      <td><b th:text="${c.certNo}"></b> <span th:if="${c.revoked}" class="badge badge-bad" th:text="${@tt.t('Cancelled','रद्द')}"></span></td>
+      <td th:text="${a != null} ? ${@tt.f(typeMap.get(a.documentTypeId),'name')} : ''"></td>
+      <td><th:block th:text="${a != null} ? ${a.fullName} : ''"/> <small class="muted" th:text="${a != null} ? ${a.appNo} : ''"></small></td>
+      <td th:text="${@tt.date(c.issuedAt)}"></td><td><th:block th:text="${@tt.certLang(c.languages)}"/> <span th:if="${a != null and a.source == 'manual'}" class="badge badge-info" th:text="${@tt.t('Manual','प्रत्यक्ष')}"></span></td><td><code th:text="${c.verifyCode}"></code></td>
+      <td><a class="btn btn-sm btn-primary" target="_blank" th:href="@{/admin/certificates/{id}(id=${c.id})}">🖨</a> <a class="btn btn-sm" th:href="@{/admin/applications/{id}(id=${c.applicationId})}" th:text="${@tt.t('Application','अर्ज')}"></a></td></tr>
+    <tr th:if="${items.empty}"><td colspan="7" class="muted" th:text="${@tt.t('No certificates yet.','अद्याप दाखले नाहीत.')}"></td></tr>
+  </tbody></table></div>
+  <nav th:replace="~{fragments/admin :: pager(${items})}"></nav></section>
+
+  </div>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

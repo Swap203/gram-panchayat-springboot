@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${@tt.t('Village & Office Information','गाव व कार्यालय माहिती')})}"></head>
+<body>
+<th:block th:replace="~{fragments/admin :: side}"></th:block>
+<div class="main">
+  <header th:replace="~{fragments/admin :: top(${@tt.t('Village & Office Information','गाव व कार्यालय माहिती')})}"></header>
+  <div class="content">
+    <th:block th:replace="~{fragments/admin :: flash}"></th:block>
+<form method="post" enctype="multipart/form-data" class="form" th:action="@{/admin/settings}">
+  <section class="card">
+  <th:block th:each="f, st : ${schema}">
+    <th:block th:if="${f[0] == '#'}"><h2 th:class="${st.first} ? '' : 'mt'" th:text="${@tt.t(f[1], f[2])}"></h2></th:block>
+    <div th:unless="${f[0] == '#'}" class="field" th:with="L=${@tt.t(f[1], f[2])}">
+      <div th:if="${f[4] == '1'}" class="bi">
+        <label th:each="lg : ${ {'mr','en'} }"><th:block th:text="${L} + ' '"/><span class="lg" th:text="${lg == 'mr'} ? 'मराठी' : 'English'"></span>
+          <input th:if="${f[3] == 'text'}" th:name="${f[0] + '_' + lg}" th:value="${@settings.get(f[0] + '_' + lg)}">
+          <textarea th:unless="${f[3] == 'text'}" th:name="${f[0] + '_' + lg}" th:rows="${f[3] == 'html'} ? 6 : 3" th:text="${@settings.get(f[0] + '_' + lg)}"></textarea></label>
+      </div>
+      <label th:if="${f[4] != '1' and f[3] == 'checkbox'}" class="check"><input type="checkbox" th:name="${f[0]}" value="1" th:checked="${@settings.on(f[0])}"> <span th:text="${L}"></span></label>
+      <th:block th:if="${f[4] != '1' and f[3] == 'image'}">
+        <label><th:block th:text="${L}"/><img th:if="${@settings.get(f[0]) != ''}" class="thumb" th:src="@{${@site.url(@settings.get(f[0]))}}" alt=""><input type="file" th:name="${f[0]}" accept="image/*"></label>
+        <label th:if="${@settings.get(f[0]) != ''}" class="check small"><input type="checkbox" th:name="${f[0] + '_remove'}" value="1"> <span th:text="${@tt.t('Remove','काढा')}"></span></label>
+      </th:block>
+      <label th:if="${f[4] != '1' and (f[3] == 'text' or f[3] == 'textarea')}"><th:block th:text="${L}"/>
+        <input th:if="${f[3] == 'text'}" th:name="${f[0]}" th:value="${@settings.get(f[0])}">
+        <textarea th:if="${f[3] == 'textarea'}" th:name="${f[0]}" rows="3" th:text="${@settings.get(f[0])}"></textarea></label>
+    </div>
+  </th:block>
+  </section>
+  <div class="form-actions sticky"><button class="btn btn-primary" th:text="'💾 ' + ${@tt.t('Save settings','सेटिंग्ज जतन करा')}"></button></div>
+</form>
+
+  </div>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

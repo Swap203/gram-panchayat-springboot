@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${@tt.t('Application','अर्ज')} + ' ' + ${app.appNo})}"></head>
+<body>
+<th:block th:replace="~{fragments/admin :: side}"></th:block>
+<div class="main">
+  <header th:replace="~{fragments/admin :: top(${@tt.t('Application','अर्ज')} + ' ' + ${app.appNo})}"></header>
+  <div class="content">
+    <th:block th:replace="~{fragments/admin :: flash}"></th:block>
+<div class="app-head card">
+  <div><small class="muted" th:text="${@tt.f(dt,'name')}"></small><h2 th:text="${app.appNo} + ' · ' + ${app.fullName}"></h2>
+    <small class="muted" th:text="${@tt.t('Applied on','अर्ज दिनांक')} + ' ' + ${@tt.dateTime(app.createdAt)} + ' · ' + ${@tt.t('Due in','मुदत')} + ' ' + ${dt.processingDays} + ' ' + ${@tt.t('days','दिवस')}"></small></div>
+  <div><span th:if="${app.source == 'manual'}" class="badge badge-info" th:text="${@tt.t('Prepared manually','प्रत्यक्ष तयार')}"></span> <span th:class="'badge badge-' + ${@tt.badge(app.status)}" th:text="${@tt.status(app.status)}"></span></div>
+</div>
+<div class="grid2 wide-left">
+  <div>
+    <section class="card">
+      <h2 th:text="${@tt.t('Applicant details','अर्जदाराची माहिती')}"></h2>
+      <table class="table kv">
+        <tr><th th:text="${@tt.t('Full name','पूर्ण नाव')}"></th><td th:text="${app.fullName}"></td></tr>
+        <tr th:if="${app.relativeName != null}"><th th:text="${@tt.t('Father / Husband name','वडिलांचे / पतीचे नाव')}"></th><td th:text="${app.relativeName}"></td></tr>
+        <tr><th th:text="${@tt.t('Mobile','मोबाईल')}"></th><td th:text="${app.mobile}"></td></tr>
+        <tr th:if="${app.email != null}"><th th:text="${@tt.t('E-mail','ई-मेल')}"></th><td th:text="${app.email}"></td></tr>
+        <tr th:if="${app.aadhaarMasked != null}"><th>Aadhaar</th><td th:text="${app.aadhaarMasked}"></td></tr>
+        <tr><th th:text="${@tt.t('Address','पत्ता')}"></th><td th:utext="${@tt.nl(app.address)}"></td></tr>
+        <tr th:if="${app.ward != null}"><th th:text="${@tt.t('Ward','प्रभाग')}"></th><td th:text="${app.ward}"></td></tr>
+        <tr th:if="${app.village != null}"><th th:text="${@tt.t('Village','गाव')}"></th><td th:text="${app.village}"></td></tr>
+        <tr th:if="${app.purpose != null}"><th th:text="${@tt.t('Purpose','उद्देश')}"></th><td th:text="${app.purpose}"></td></tr>
+        <tr><th th:text="${@tt.t('Form language','अर्जाची भाषा')}"></th><td th:text="${app.lang == 'mr'} ? 'मराठी' : 'English'"></td></tr>
+      </table>
+      <th:block th:if="${!extra.isEmpty()}"><h3 th:text="${@tt.t('Certificate details','दाखल्याचा तपशील')}"></h3>
+        <table class="table kv"><tr th:each="x : ${extra}"><th th:text="${labels.containsKey(x.key)} ? ${labels.get(x.key)} : ${x.key}"></th><td th:utext="${@tt.nl(x.value)}"></td></tr></table></th:block>
+    </section>
+    <section class="card">
+      <h2 th:text="${@tt.t('Uploaded documents','अपलोड केलेली कागदपत्रे')} + ' (' + ${#lists.size(files)} + ')'"></h2>
+      <div class="files">
+        <div th:each="fl : ${files}" class="file" th:with="u=@{/admin/files/{id}(id=${fl.id})}">
+          <a th:if="${#strings.startsWith(fl.mime,'image/')}" th:href="${u}" target="_blank"><img th:src="${u}" alt=""></a>
+          <a th:unless="${#strings.startsWith(fl.mime,'image/')}" class="pdf" th:href="${u}" target="_blank">PDF</a>
+          <small th:title="${fl.originalName}" th:text="${#strings.abbreviate(fl.originalName, 28)} + ' · ' + ${fl.size / 1024} + ' KB'"></small>
+          <span><a th:href="${u}" target="_blank" th:text="${@tt.t('View','पहा')}"></a> · <a th:href="${u} + '?dl=1'" th:text="${@tt.t('Download','डाउनलोड')}"></a></span></div>
+        <p th:if="${#lists.isEmpty(files)}" class="muted" th:text="${@tt.t('No documents uploaded.','कागदपत्रे अपलोड केलेली नाहीत.')}"></p>
+      </div>
+    </section>
+  </div>
+  <div>
+    <section class="card action-card">
+      <h2 th:text="${@tt.t('Action','कृती')}"></h2>
+      <form th:if="${!#lists.isEmpty(next)}" method="post" th:action="@{/admin/applications/{id}/status(id=${app.id})}" class="form">
+        <label><th:block th:text="${@tt.t('Change status to','स्थिती बदला')}"/><select name="status" required><option th:each="s : ${next}" th:value="${s}" th:text="${@tt.status(s)}"></option></select></label>
+        <label><th:block th:text="${@tt.t('Remarks (shown to the applicant; required for Rejected / Pending documents)','शेरा (अर्जदाराला दिसेल; नामंजूर / कागदपत्रे प्रलंबितसाठी आवश्यक)')}"/><textarea name="remarks" rows="3"></textarea></label>
+        <button class="btn btn-primary btn-block" th:text="${@tt.t('Update status','स्थिती अद्ययावत करा')}"></button>
+      </form>
+      <p th:if="${#lists.isEmpty(next)}" class="muted" th:text="${@tt.t('No further status change available for your role.','आपल्या भूमिकेसाठी पुढील स्थिती बदल उपलब्ध नाही.')}"></p>
+
+      <form th:if="${app.status == 'APPROVED' and @auth.isOfficer() and !hasValidCert}" method="post" th:action="@{/admin/applications/{id}/generate(id=${app.id})}"
+            th:attr="data-confirm=${@tt.t('Generate the certificate now? A unique certificate number will be assigned.','आता दाखला तयार करायचा? अद्वितीय दाखला क्रमांक दिला जाईल.')}">
+        <button class="btn btn-success btn-block mt" th:text="'📜 ' + ${@tt.t('Generate certificate','दाखला तयार करा')}"></button></form>
+      <p th:if="${app.status == 'SUBMITTED' or app.status == 'UNDER_VERIFICATION' or app.status == 'PENDING_DOCUMENTS'}" class="note"
+         th:text="'🔒 ' + ${@tt.t('Certificate can be generated only after an Approving Officer approves the application.','मंजूरी अधिकाऱ्याने अर्ज मंजूर केल्यानंतरच दाखला तयार करता येईल.')}"></p>
+      <div th:each="c : ${certs}" th:class="${c.revoked} ? 'cert-row revoked' : 'cert-row'">
+        <div><b th:text="${c.certNo}"></b><small th:text="${@tt.dateTime(c.issuedAt)} + ' · ' + ${@tt.certLang(c.languages)} + ' · ' + ${@tt.t('Code','कोड')} + ' ' + ${c.verifyCode} + (${c.revoked} ? ' · ' + ${@tt.t('CANCELLED','रद्द')} : '')"></small></div>
+        <a class="btn btn-sm btn-primary" th:href="@{/admin/certificates/{id}(id=${c.id})}" target="_blank" th:text="'🖨 ' + ${@tt.t('Print','प्रिंट')}"></a>
+        <form th:if="${!c.revoked and @auth.isOfficer()}" method="post" th:action="@{/admin/certificates/{id}/revoke(id=${c.id})}"
+              th:attr="data-confirm=${@tt.t('Cancel this certificate? It will show as invalid on verification.','हा दाखला रद्द करायचा? पडताळणीत अवैध दिसेल.')}"><button class="btn btn-sm btn-danger" th:text="${@tt.t('Cancel','रद्द')}"></button></form>
+      </div>
+    </section>
+    <section class="card">
+      <h2 th:text="${@tt.t('History','इतिहास')}"></h2>
+      <ul class="timeline"><li th:each="h : ${history}"><b th:text="${@tt.status(h.status)}"></b><small th:text="${@tt.dateTime(h.createdAt)} + ' · ' + (${h.byName != null} ? ${h.byName} : ${@tt.t('Citizen','नागरिक')})"></small><p th:if="${h.remarks != null}" th:text="${h.remarks}"></p></li></ul>
+    </section>
+    <section th:if="${!#lists.isEmpty(notes)}" class="card"><h2 th:text="${@tt.t('Notifications sent','पाठवलेल्या सूचना')}"></h2>
+      <p th:each="n : ${notes}" class="small"><b th:text="${#strings.toUpperCase(n.channel)}"></b> → <th:block th:text="${n.recipient}"/> <span class="badge" th:text="${n.status}"></span><br><th:block th:text="${n.message}"/></p></section>
+  </div>
+</div>
+<p><a class="btn" th:href="@{/admin/applications}" th:text="'← ' + ${@tt.t('All applications','सर्व अर्ज')}"></a></p>
+
+  </div>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

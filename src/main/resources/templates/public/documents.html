@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav_documents})}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<section th:replace="~{fragments/layout :: pageHead(#{nav_documents}, null, null, null)}"></section>
+<section class="sec"><div class="wrap narrow-lg">
+  <div class="chips"><a th:class="${cat == ''} ? 'chip on' : 'chip'" href="?" th:text="#{all}"></a>
+    <a th:each="c : ${@tt.options('doc')}" th:class="${cat == c.key} ? 'chip on' : 'chip'" th:href="'?cat=' + ${c.key}" th:text="${c.value}"></a></div>
+  <div class="card"><table class="table">
+    <thead><tr><th th:text="#{document}"></th><th th:text="#{category}"></th><th th:text="#{date}"></th><th></th></tr></thead>
+    <tbody>
+      <tr th:each="d : ${items}"><td><a th:href="@{/post/{id}(id=${d.id})}"><strong th:text="${@tt.f(d,'title')}"></strong></a></td><td th:text="${@tt.cat('doc', d.category)}"></td><td th:text="${@tt.date(d.eventDate)}"></td>
+        <td class="right"><a th:if="${d.file != null}" class="btn btn-sm btn-primary" th:href="@{${@site.url(d.file)}}" target="_blank" th:text="'⬇ ' + #{download}"></a><a th:if="${d.file == null and d.linkUrl != null}" class="btn btn-sm btn-ghost" th:href="${d.linkUrl}" target="_blank" rel="noopener">↗</a></td></tr>
+      <tr th:if="${items.empty}"><td colspan="4" class="muted" th:text="#{no_records}"></td></tr>
+    </tbody></table></div>
+  <nav th:replace="~{fragments/layout :: pager(${items})}"></nav>
+</div></section>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

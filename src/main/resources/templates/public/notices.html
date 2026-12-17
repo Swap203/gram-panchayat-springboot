@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav_notices})}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<section th:replace="~{fragments/layout :: pageHead(#{nav_notices}, null, null, null)}"></section>
+<section class="sec"><div class="wrap narrow-lg">
+  <div class="chips">
+    <a th:class="${kind == ''} ? 'chip on' : 'chip'" th:href="@{/notices}" th:text="#{all}"></a>
+    <a th:class="${kind == 'notice'} ? 'chip on' : 'chip'" th:href="@{/notices(type='notice')}" th:text="${@tt.cat('news','notice')}"></a>
+    <a th:class="${kind == 'news'} ? 'chip on' : 'chip'" th:href="@{/notices(type='news')}" th:text="${@tt.cat('news','news')}"></a>
+  </div>
+  <div class="card list">
+    <a th:each="n : ${items}" class="list-row" th:href="@{/post/{id}(id=${n.id})}">
+      <span class="date-chip"><b th:text="${#temporals.format(n.createdAt,'dd')}"></b><th:block th:text="${@tt.mon(n.createdAt.monthValue)}"/></span>
+      <span><span class="pc-meta" th:text="${@tt.cat('news', n.type)}"></span> <span th:if="${n.isImportant}" class="badge badge-bad" th:text="#{important}"></span>
+        <strong th:text="${@tt.f(n,'title')}"></strong><small th:text="${@tt.excerpt(@tt.f(n,'body'), 160)}"></small></span>
+      <span th:if="${n.file != null}" class="badge badge-info">PDF</span></a>
+    <p th:if="${items.empty}" class="muted pad" th:text="#{no_records}"></p>
+  </div>
+  <nav th:replace="~{fragments/layout :: pager(${items})}"></nav>
+</div></section>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

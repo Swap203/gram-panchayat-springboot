@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${status} + '')}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<section class="sec"><div class="wrap center narrow">
+  <div class="big-ic" th:text="${status == 404} ? '🧭' : '⚠️'"></div>
+  <h1 th:text="${status}"></h1>
+  <p class="lead" th:text="${status == 404} ? #{not_found_page} : (${status == 403} ? ${@tt.t('You do not have permission for this page.','हे पान पाहण्याची आपल्याला परवानगी नाही.')} : #{error_generic})"></p>
+  <a class="btn btn-primary" th:href="@{/}" th:text="#{nav_home}"></a>
+</div></section>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

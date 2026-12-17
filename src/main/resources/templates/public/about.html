@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav_about})}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<section th:replace="~{fragments/layout :: pageHead(#{nav_about}, ${@settings.l('village_name')}, null, null)}"></section>
+<section class="sec"><div class="wrap">
+  <div class="facts card">
+    <div th:each="k : ${ {'village_name','taluka','district','pin','population','households','area','wards'} }"
+         th:with="v=${k == 'village_name' or k == 'taluka' or k == 'district' ? @settings.l(k) : @settings.get(k)}" th:if="${v != ''}">
+      <span th:text="${k == 'village_name'} ? #{village} : #{__${k}__}"></span><b th:text="${v}"></b></div>
+    <div><span th:text="#{state}"></span><b th:text="${@tt.t('Maharashtra','महाराष्ट्र')}"></b></div>
+  </div>
+  <div class="two-col about-cols">
+    <article class="card prose pad-lg"><h2 th:text="#{village_history}"></h2><div th:utext="${@tt.rich(@settings.l('history'))}"></div></article>
+    <article class="card prose pad-lg"><h2 th:text="#{geography}"></h2><div th:utext="${@tt.rich(@settings.l('geography'))}"></div></article>
+  </div>
+  <div class="grid-3 mt">
+    <th:block th:each="g : ${ {'infrastructure','education','health'} }">
+      <div class="card pad-lg" th:with="list=${@tt.byCategory(facilities, g)}" th:if="${!#lists.isEmpty(@tt.byCategory(facilities, g))}">
+        <h3 th:text="${g == 'infrastructure' ? '🚰 ' + #messages.msg('facilities') : (g == 'education' ? '🎓 ' + #messages.msg('education') : '🏥 ' + #messages.msg('health'))}"></h3>
+        <ul class="ticks"><li th:each="fa : ${list}"><strong th:text="${@tt.f(fa,'title')}"></strong><th:block th:if="${@tt.f(fa,'body') != ''}"><br><small class="muted" th:text="${@tt.excerpt(@tt.f(fa,'body'), 140)}"></small></th:block></li></ul>
+      </div>
+    </th:block>
+  </div>
+  <th:block th:if="${!#lists.isEmpty(places)}">
+    <h2 class="mt" th:text="#{important_places}"></h2>
+    <div class="grid-3">
+      <th:block th:each="p : ${places}"><a th:replace="~{fragments/layout :: postCard(${p}, '/post/' + ${p.id}, ${@tt.cat('place', p.category)})}"></a></th:block>
+    </div>
+  </th:block>
+  <th:block th:if="${@settings.get('map_embed') != '' or @settings.get('village_map_image') != ''}">
+    <h2 class="mt" th:text="#{village_map}"></h2>
+    <div class="two-col">
+      <div th:if="${@settings.get('map_embed') != ''}" class="card map"><iframe th:src="${@settings.get('map_embed')}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="map"></iframe></div>
+      <a th:if="${@settings.get('village_map_image') != ''}" class="card map-img" th:href="@{${@site.url(@settings.get('village_map_image'))}}" target="_blank"><img th:src="@{${@site.url(@settings.get('village_map_image'))}}" th:alt="#{village_map}"></a>
+    </div>
+  </th:block>
+</div></section>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

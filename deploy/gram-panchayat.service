@@ -1,0 +1,15 @@
+# systemd unit:  sudo cp deploy/gram-panchayat.service /etc/systemd/system/ && sudo systemctl enable --now gram-panchayat
+[Unit]
+Description=Gram Panchayat Portal
+After=network.target mysql.service
+
+[Service]
+User=gp
+WorkingDirectory=/opt/gram-panchayat
+EnvironmentFile=/opt/gram-panchayat/app.env
+ExecStart=/usr/bin/java -Xms256m -Xmx512m -jar /opt/gram-panchayat/gram-panchayat-portal.jar --spring.profiles.active=prod
+SuccessExitStatus=143
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

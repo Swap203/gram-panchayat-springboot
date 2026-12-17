@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${d.label(@tt.mr())} + ' – ' + (${isNew} ? ${@tt.t('Add','नवीन')} : ${@tt.t('Edit','संपादन')}))}"></head>
+<body>
+<th:block th:replace="~{fragments/admin :: side}"></th:block>
+<div class="main">
+  <header th:replace="~{fragments/admin :: top(${d.label(@tt.mr())} + ' – ' + (${isNew} ? ${@tt.t('Add','नवीन')} : ${@tt.t('Edit','संपादन')}))}"></header>
+  <div class="content">
+    <th:block th:replace="~{fragments/admin :: flash}"></th:block>
+<form method="post" enctype="multipart/form-data" class="card form edit-form"
+      th:action="${isNew} ? @{/admin/manage/{k}/edit(k=${d.key()})} : @{/admin/manage/{k}/edit/{id}(k=${d.key()},id=${entityId})}">
+  <div th:each="f : ${d.fields()}" th:class="'field f-' + ${f.type()}" th:with="L=${f.label(@tt.mr())}">
+    <!-- bilingual pair -->
+    <div th:if="${f.bi()}" class="bi">
+      <label th:each="lg : ${ {'Mr','En'} }"><th:block th:text="${L} + ' '"/><span class="lg" th:text="${lg == 'Mr'} ? 'मराठी' : 'English'"></span><th:block th:if="${f.req()}" th:text="' *'"/>
+        <input th:if="${f.type() == 'text'}" th:name="${f.name() + lg}" th:value="${v.get(f.name() + lg)}" maxlength="255">
+        <th:block th:unless="${f.type() == 'text'}">
+          <span th:if="${f.type() == 'html'}" class="mini-tb" th:attr="data-for=${f.name() + lg}"><button type="button" data-tag="b">B</button><button type="button" data-tag="h4">H</button><button type="button" data-tag="p">¶</button><button type="button" data-tag="li">•</button></span>
+          <textarea th:name="${f.name() + lg}" th:id="${f.name() + lg}" th:rows="${f.type() == 'html'} ? 7 : 3" th:text="${v.get(f.name() + lg)}"></textarea>
+        </th:block>
+      </label>
+    </div>
+    <!-- checkbox -->
+    <label th:if="${!f.bi() and f.type() == 'checkbox'}" class="check"><input type="checkbox" th:name="${f.name()}" value="1" th:checked="${v.get(f.name()) == true}"> <span th:text="${L} + (${f.req()} ? ' *' : '')"></span></label>
+    <!-- everything else -->
+    <label th:if="${!f.bi() and f.type() != 'checkbox'}"><th:block th:text="${L} + (${f.req()} ? ' *' : '')"/>
+      <select th:if="${f.type() == 'select'}" th:name="${f.name()}"><option th:each="o : ${@tt.options(f.list())}" th:value="${o.key}" th:selected="${v.get(f.name()) == o.key}" th:text="${o.value}"></option></select>
+      <input th:if="${f.type() == 'date'}" type="date" th:name="${f.name()}" th:value="${v.get(f.name())}">
+      <input th:if="${f.type() == 'number'}" type="number" step="any" th:name="${f.name()}" th:value="${v.get(f.name())}">
+      <textarea th:if="${f.type() == 'textarea'}" th:name="${f.name()}" rows="3" th:text="${v.get(f.name())}"></textarea>
+      <textarea th:if="${f.type() == 'json'}" th:name="${f.name()}" rows="8" class="mono" th:text="${v.get(f.name())}"></textarea>
+      <textarea th:if="${f.type() == 'template'}" th:name="${f.name()}" rows="12" class="mono" th:text="${v.get(f.name())}"></textarea>
+      <th:block th:if="${f.type() == 'image' or f.type() == 'file'}">
+        <img th:if="${f.type() == 'image' and v.get(f.name()) != null}" class="thumb" th:src="@{${@site.url(v.get(f.name()))}}" alt="">
+        <span th:if="${f.type() == 'file' and v.get(f.name()) != null}" class="cur"><a th:href="@{${@site.url(v.get(f.name()))}}" target="_blank" th:text="${v.get(f.name())}"></a></span>
+        <input type="file" th:name="${f.name()}" th:accept="${f.type() == 'image'} ? 'image/*' : '.pdf,image/*'">
+      </th:block>
+      <input th:if="${f.type() == 'text'}" th:name="${f.name()}" th:value="${v.get(f.name())}" maxlength="500">
+    </label>
+    <label th:if="${(f.type() == 'image' or f.type() == 'file') and v.get(f.name()) != null}" class="check small"><input type="checkbox" th:name="${f.name() + '_remove'}" value="1"> <span th:text="${@tt.t('Remove current file','सध्याची फाइल काढा')}"></span></label>
+    <small th:if="${f.help(@tt.mr()) != null}" class="help" th:text="${f.help(@tt.mr())}"></small>
+    <small th:if="${f.type() == 'template'}" class="help" th:text="${@tt.t('Placeholders','प्लेसहोल्डर')} + ': {{full_name}} {{relative_name}} {{address}} {{ward}} {{village}} {{taluka}} {{district}} {{gp_name}} {{purpose}} {{app_no}} {{cert_no}} {{issue_date}} {{year}} {{aadhaar}} ' + ${@tt.t('+ your extra field keys. Use table class=cert-table for tables.','+ अतिरिक्त रकान्यांचे key. तक्त्यासाठी table class=cert-table वापरा.')}"></small>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" th:text="'💾 ' + ${@tt.t('Save','जतन करा')}"></button>
+    <button th:if="${d.media()}" class="btn" name="then_media" value="1" th:text="'💾 ' + ${@tt.t('Save & add photos/videos','जतन करा व फोटो/व्हिडिओ जोडा')}"></button>
+    <a class="btn" th:href="@{/admin/manage/{k}(k=${d.key()})}" th:text="${@tt.t('Cancel','रद्द')}"></a>
+  </div>
+</form>
+<script>
+document.querySelectorAll('.mini-tb button').forEach(function(b){b.onclick=function(){var ta=document.getElementById(b.parentElement.dataset.for),t=b.dataset.tag,s=ta.selectionStart,en=ta.selectionEnd,sel=ta.value.slice(s,en)||'…';var w=t==='li'?'<ul><li>'+sel+'</li></ul>':'<'+t+'>'+sel+'</'+t+'>';ta.setRangeText(w,s,en,'end');ta.focus();};});
+</script>
+
+  </div>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

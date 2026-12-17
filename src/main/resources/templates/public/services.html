@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav_services})}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<section th:replace="~{fragments/layout :: pageHead(#{nav_services}, #{services_intro}, null, null)}"></section>
+<section class="sec"><div class="wrap">
+  <div class="steps card">
+    <div class="step"><span>📝</span><b>1.</b> <th:block th:text="${@tt.t('Choose service & fill form','सेवा निवडा व अर्ज भरा')}"/></div>
+    <div class="step"><span>📎</span><b>2.</b> <th:block th:text="${@tt.t('Upload documents','कागदपत्रे अपलोड करा')}"/></div>
+    <div class="step"><span>🔍</span><b>3.</b> <th:block th:text="${@tt.t('Verification by Gram Panchayat','ग्रामपंचायतीकडून पडताळणी')}"/></div>
+    <div class="step"><span>✅</span><b>4.</b> <th:block th:text="${@tt.t('Approval & signed certificate','मंजुरी व स्वाक्षरीत दाखला')}"/></div>
+  </div>
+  <div class="svc-list">
+    <article th:each="d : ${docTypes}" class="card svc-row">
+      <span class="svc-ic big" th:text="${@tt.icon(d.code)}"></span>
+      <div class="svc-info"><h3 th:text="${@tt.f(d,'name')}"></h3><p th:text="${@tt.excerpt(@tt.f(d,'desc'), 150)}"></p>
+        <div class="meta-row"><span th:text="'⏱ ' + ${d.processingDays} + ' ' + #{days}"></span><span th:text="'💰 ' + (${d.fee.signum() > 0} ? '₹' + ${d.fee} : #{free})"></span><span th:text="'✍️ ' + ${@tt.f(d,'authority')}"></span></div></div>
+      <a class="btn btn-primary" th:href="@{/services/{c}(c=${d.code})}" th:text="#{apply_now} + ' →'"></a>
+    </article>
+  </div>
+  <p class="center mt"><a class="btn btn-ghost" th:href="@{/track}" th:text="'🔎 ' + #{nav_track}"></a> <a class="btn btn-ghost" th:href="@{/verify}" th:text="'✅ ' + #{nav_verify}"></a></p>
+</div></section>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

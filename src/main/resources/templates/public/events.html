@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav_events})}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<section th:replace="~{fragments/layout :: pageHead(#{nav_events}, null, null, null)}"></section>
+<section class="sec"><div class="wrap two-col cal-layout">
+  <div>
+    <th:block th:each="grp : ${ {'ongoing','upcoming','past'} }" th:with="list=${grp == 'ongoing' ? ongoing : (grp == 'upcoming' ? upcoming : past)}">
+      <th:block th:if="${!#lists.isEmpty(list)}">
+      <h2 th:text="#{__${grp}__}"></h2>
+      <div class="ev-list mb">
+        <a th:each="ev : ${list}" class="card ev" th:href="@{/post/{id}(id=${ev.id})}">
+          <span class="date-chip big accent"><b th:text="${ev.eventDate != null} ? ${#temporals.format(ev.eventDate,'dd')} : '–'"></b><th:block th:if="${ev.eventDate != null}" th:text="${@tt.month(ev.eventDate.monthValue)}"/></span>
+          <span class="ev-body"><span class="pc-meta" th:text="${@tt.cat('event', ev.category)}"></span><strong th:text="${@tt.f(ev,'title')}"></strong>
+            <small th:text="(${ev.eventTime != null} ? '🕘 ' + ${ev.eventTime} + ' · ' : '') + (${ev.location != null} ? '📍 ' + ${ev.location} : '') + (${ev.endDate != null and ev.endDate != ev.eventDate} ? ' · ' + #{until} + ' ' + ${@tt.date(ev.endDate)} : '')"></small></span>
+        </a>
+      </div>
+      </th:block>
+    </th:block>
+    <p th:if="${#lists.isEmpty(ongoing) and #lists.isEmpty(upcoming) and #lists.isEmpty(past)}" class="muted" th:text="#{no_records}"></p>
+  </div>
+  <aside class="card pad-lg calendar">
+    <div class="cal-head"><a th:href="@{/events(m=${ym.minusMonths(1)})}">‹</a><h3><th:block th:text="#{calendar}"/><br><small th:text="${@tt.month(ym.monthValue)} + ' ' + ${ym.year}"></small></h3><a th:href="@{/events(m=${ym.plusMonths(1)})}">›</a></div>
+    <div class="cal-grid">
+      <b th:each="w : ${@tt.mr() ? {'सो','मं','बु','गु','शु','श','र'} : {'Mo','Tu','We','Th','Fr','Sa','Su'}}" th:text="${w}"></b>
+      <span th:each="i : ${@tt.range(1, blanks)}" th:if="${blanks > 0}"></span>
+      <span th:each="dd : ${@tt.range(1, ym.lengthOfMonth())}" th:with="evs=${byDay.get(dd)}"
+            th:class="${(byDay.containsKey(dd) ? 'has ' : '') + (ym.year == today.year and ym.monthValue == today.monthValue and dd == today.dayOfMonth ? 'today' : '')}"
+            th:title="${byDay.containsKey(dd)} ? ${@tt.titles(byDay.get(dd))} : null">
+        <a th:if="${evs != null}" th:href="@{/post/{id}(id=${evs[0].id})}" th:text="${dd}"></a><th:block th:if="${evs == null}" th:text="${dd}"/></span>
+    </div>
+  </aside>
+</div></section>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

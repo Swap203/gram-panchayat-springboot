@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{search})}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<section th:replace="~{fragments/layout :: pageHead(${q != ''} ? #{results_for(${q})} : #{search}, null, null, null)}"></section>
+<section class="sec"><div class="wrap narrow-lg">
+  <form class="search-big" th:action="@{/search}" method="get"><input name="q" th:value="${q}" th:placeholder="#{search_ph}" autofocus><button class="btn btn-primary" th:text="#{search}"></button></form>
+  <p th:if="${q != '' and #strings.length(q) < 2}" class="muted" th:text="#{search_min}"></p>
+  <th:block th:if="${!#lists.isEmpty(services)}"><h3 th:text="#{nav_services}"></h3>
+    <div class="svc-grid mb"><a th:each="d : ${services}" class="card svc" th:href="@{/services/{c}(c=${d.code})}"><span class="svc-ic" th:text="${@tt.icon(d.code)}"></span><strong th:text="${@tt.f(d,'name')}"></strong></a></div></th:block>
+  <div th:if="${!#lists.isEmpty(results)}" class="card list">
+    <a th:each="r : ${results}" class="list-row" th:href="${r.type == 'gallery'} ? @{/gallery/{id}(id=${r.id})} : @{/post/{id}(id=${r.id})}"><span><strong th:text="${@tt.f(r,'title')}"></strong><small th:text="${@tt.date(r.createdAt)} + ' · ' + ${@tt.excerpt(@tt.f(r,'body'), 140)}"></small></span></a>
+  </div>
+  <p th:if="${#strings.length(q) >= 2 and #lists.isEmpty(results) and #lists.isEmpty(services)}" class="muted center pad" th:text="#{no_records}"></p>
+</div></section>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

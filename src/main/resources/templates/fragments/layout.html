@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- Shared page parts for the public website. -->
+
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title != null and title != ''} ? ${title + ' | ' + @settings.l('gp_name')} : ${@settings.l('gp_name')}">Gram Panchayat</title>
+  <meta name="description" th:content="${@tt.excerpt(@settings.l('village_intro'), 160)}">
+  <link th:if="${@settings.get('logo') != ''}" rel="icon" th:href="@{${@site.url(@settings.get('logo'))}}">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" th:href="${@theme.fontLink()}">
+  <link rel="stylesheet" th:href="@{/css/site.css}">
+  <style th:utext="${@theme.cssVars()}"></style>
+</head>
+
+<th:block th:fragment="header">
+  <a class="skip" href="#main" th:text="#{skip}">Skip</a>
+  <div class="tricolor"><span></span><span></span><span></span></div>
+  <th:block th:if="${@theme.header() != 'minimal'}">
+  <div class="topbar">
+    <div class="wrap topbar-in">
+      <div class="tb-left">
+        <span th:text="#{govt_maharashtra}"></span>
+        <a th:if="${@settings.get('office_phone') != ''}" th:href="'tel:' + ${@settings.get('office_phone')}" th:text="'📞 ' + ${@settings.get('office_phone')}"></a>
+        <a th:if="${@settings.get('office_email') != ''}" th:href="'mailto:' + ${@settings.get('office_email')}" th:text="'✉️ ' + ${@settings.get('office_email')}"></a>
+      </div>
+      <div class="tb-right">
+        <form th:action="@{/search}" method="get" class="tb-search" role="search"><input name="q" th:placeholder="#{search_ph}" th:attr="aria-label=#{search}"><button th:attr="aria-label=#{search}">🔍</button></form>
+        <a class="lang-btn" th:href="${@tt.qs(queryString, 'lang', @tt.other())}" th:text="#{switch_lang}"></a>
+        <a th:href="@{/admin}" class="tb-login" th:text="#{nav_admin}"></a>
+      </div>
+    </div>
+  </div>
+  <header class="brand">
+    <div class="wrap brand-in">
+      <a th:href="@{/}" class="brand-link">
+        <img th:if="${@settings.get('logo') != ''}" th:src="@{${@site.url(@settings.get('logo'))}}" alt="" class="brand-logo">
+        <span th:unless="${@settings.get('logo') != ''}" class="brand-logo brand-mono" th:text="${@tt.initial(@settings.l('village_name'))}"></span>
+        <span class="brand-text">
+          <strong th:text="${@settings.l('gp_name')}"></strong>
+          <small><th:block th:if="${@settings.l('taluka') != ''}" th:text="#{taluka} + ' ' + ${@settings.l('taluka')} + ', '"></th:block><th:block th:if="${@settings.l('district') != ''}" th:text="#{district} + ' ' + ${@settings.l('district')} + ', '"></th:block><th:block th:text="${@tt.t('Maharashtra','महाराष्ट्र')}"></th:block></small>
+        </span>
+      </a>
+      <div class="brand-cta">
+        <a class="btn btn-accent" th:href="@{/services}" th:text="'📝 ' + #{apply_now}"></a>
+        <a class="btn btn-ghost" th:href="@{/track}" th:text="'🔎 ' + #{nav_track}"></a>
+      </div>
+    </div>
+  </header>
+  </th:block>
+
+  <nav class="mainnav" id="nav">
+    <div class="wrap nav-in">
+      <a th:if="${@theme.header() == 'minimal'}" th:href="@{/}" class="nav-brand"><img th:if="${@settings.get('logo') != ''}" th:src="@{${@site.url(@settings.get('logo'))}}" alt=""><span th:text="${@settings.l('gp_name')}"></span></a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="navlist" onclick="this.setAttribute('aria-expanded', document.getElementById('navlist').classList.toggle('open'))" th:text="'☰ ' + #{menu}"></button>
+      <ul id="navlist">
+        <li><a th:classappend="${currentPath == '/'} ? 'active'" th:href="@{/}" th:text="#{nav_home}"></a></li>
+        <li><a th:classappend="${#strings.startsWith(currentPath,'/about')} ? 'active'" th:href="@{/about}" th:text="#{nav_about}"></a></li>
+        <li><a th:classappend="${#strings.startsWith(currentPath,'/panchayat')} ? 'active'" th:href="@{/panchayat}" th:text="#{nav_panchayat}"></a></li>
+        <li><a th:classappend="${#strings.startsWith(currentPath,'/services')} ? 'active'" th:href="@{/services}" th:text="#{nav_services}"></a></li>
+        <li><a th:classappend="${#strings.startsWith(currentPath,'/gallery')} ? 'active'" th:href="@{/gallery}" th:text="#{nav_gallery}"></a></li>
+        <li><a th:classappend="${#strings.startsWith(currentPath,'/events')} ? 'active'" th:href="@{/events}" th:text="#{nav_events}"></a></li>
+        <li><a th:classappend="${#strings.startsWith(currentPath,'/notices')} ? 'active'" th:href="@{/notices}" th:text="#{nav_notices}"></a></li>
+        <li class="has-dd"><button class="dd-btn" type="button" th:text="#{nav_more} + ' ▾'"></button>
+          <ul class="dd">
+            <li><a th:href="@{/schemes}"><span>🏛️</span><th:block th:text="#{nav_schemes}"/></a></li>
+            <li><a th:href="@{/development}"><span>🏗️</span><th:block th:text="#{nav_development}"/></a></li>
+            <li><a th:href="@{/documents}"><span>📄</span><th:block th:text="#{nav_documents}"/></a></li>
+            <li><a th:href="@{/ads}"><span>📣</span><th:block th:text="#{nav_ads}"/></a></li>
+            <li><a th:href="@{/birthdays}"><span>🎂</span><th:block th:text="#{nav_birthdays}"/></a></li>
+            <li><a th:href="@{/track}"><span>🔎</span><th:block th:text="#{nav_track}"/></a></li>
+            <li><a th:href="@{/verify}"><span>✅</span><th:block th:text="#{nav_verify}"/></a></li>
+          </ul>
+        </li>
+        <li><a th:classappend="${#strings.startsWith(currentPath,'/contact')} ? 'active'" th:href="@{/contact}" th:text="#{nav_contact}"></a></li>
+        <li th:if="${@theme.header() == 'minimal'}" class="nav-extra"><a class="lang-btn" th:href="${@tt.qs(queryString, 'lang', @tt.other())}" th:text="#{switch_lang}"></a></li>
+      </ul>
+    </div>
+  </nav>
+  <div class="wrap" th:if="${flash != null}">
+    <div th:each="f : ${flash}" th:class="'alert alert-' + ${f[0]}" role="status" th:text="${f[1]}"></div>
+  </div>
+</th:block>
+
+<th:block th:fragment="footer">
+  <section class="wrap ad-strip" th:if="${currentPath != '/'}" th:with="sideAds=${@site.ads('sidebar')}">
+    <a th:each="ad, st : ${sideAds}" th:if="${st.index < 4}" class="ad-mini card" th:href="@{/ads}">
+      <img th:if="${ad.image != null}" th:src="@{${@site.url(ad.image)}}" alt="" loading="lazy">
+      <span><strong th:text="${@tt.f(ad,'title')}"></strong><small th:text="${ad.contactPhone}"></small></span>
+    </a>
+  </section>
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div>
+        <h3 th:text="${@settings.l('gp_name')}"></h3>
+        <p th:text="#{footer_about}"></p>
+        <p class="muted" th:utext="${@tt.nl(@settings.l('office_address'))}"></p>
+        <p class="social">
+          <a th:if="${@settings.get('facebook') != ''}" th:href="${@settings.get('facebook')}" rel="noopener" target="_blank">Facebook</a>
+          <a th:if="${@settings.get('youtube') != ''}" th:href="${@settings.get('youtube')}" rel="noopener" target="_blank">YouTube</a>
+          <a th:if="${@settings.get('whatsapp') != ''}" th:href="'https://wa.me/91' + ${#strings.replace(@settings.get('whatsapp'),' ','')}" rel="noopener" target="_blank">WhatsApp</a>
+        </p>
+      </div>
+      <div>
+        <h4 th:text="#{quick_links}"></h4>
+        <ul class="flinks">
+          <li><a th:href="@{/services}" th:text="#{nav_services}"></a></li><li><a th:href="@{/track}" th:text="#{nav_track}"></a></li>
+          <li><a th:href="@{/verify}" th:text="#{nav_verify}"></a></li><li><a th:href="@{/schemes}" th:text="#{nav_schemes}"></a></li>
+          <li><a th:href="@{/documents}" th:text="#{nav_documents}"></a></li><li><a th:href="@{/contact}" th:text="#{nav_contact}"></a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 th:text="#{office_hours}"></h4>
+        <p th:text="${@settings.l('office_hours')}"></p>
+        <p th:if="${@settings.get('office_phone') != ''}">📞 <a th:href="'tel:' + ${@settings.get('office_phone')}" th:text="${@settings.get('office_phone')}"></a></p>
+        <p th:if="${@settings.get('office_email') != ''}">✉️ <a th:href="'mailto:' + ${@settings.get('office_email')}" th:text="${@settings.get('office_email')}"></a></p>
+      </div>
+    </div>
+    <div class="footer-bottom"><div class="wrap" th:text="'© ' + ${#temporals.year(#temporals.createNow())} + ' ' + ${@settings.l('gp_name')} + '. ' + #{rights} + ' · ' + #{visitors_note}"></div></div>
+  </footer>
+  <script th:src="@{/js/site.js}" defer></script>
+</th:block>
+
+<!-- page header with breadcrumbs: pageHead(title, sub, crumbUrl, crumbLabel) -->
+<section th:fragment="pageHead(title, sub, crumbUrl, crumbLabel)" class="page-head"><div class="wrap">
+  <nav class="crumbs"><a th:href="@{/}" th:text="#{nav_home}"></a><th:block th:if="${crumbUrl != null}"> › <a th:href="@{${crumbUrl}}" th:text="${crumbLabel}"></a></th:block> › <span th:text="${title}"></span></nav>
+  <h1 th:text="${title}"></h1>
+  <p th:if="${sub != null and sub != ''}" th:text="${sub}"></p>
+</div></section>
+
+<!-- pagination for a Spring Data Page -->
+<nav th:fragment="pager(page)" class="pager" th:if="${page.totalPages > 1}">
+  <a th:each="i : ${@tt.range(1, page.totalPages)}" th:class="${i == page.number + 1} ? 'on'" th:href="${@tt.qs(queryString, 'page', i)}" th:text="${i}"></a>
+</nav>
+
+<!-- round photo or initial -->
+<th:block th:fragment="avatar(photo, name)">
+  <img th:if="${photo != null and photo != ''}" class="avatar" th:src="@{${@site.url(photo)}}" alt="" loading="lazy">
+  <span th:unless="${photo != null and photo != ''}" class="avatar avatar-txt" aria-hidden="true" th:text="${@tt.initial(name)}"></span>
+</th:block>
+
+<article th:fragment="adCard(ad)" class="card ad-card">
+  <div class="ad-img" th:if="${ad.image != null}"><img th:src="@{${@site.url(ad.image)}}" alt="" loading="lazy"></div>
+  <div class="ad-body">
+    <span class="pc-meta" th:text="${@tt.cat('ad', ad.category)}"></span>
+    <h3 th:text="${@tt.f(ad,'title')}"></h3>
+    <p th:if="${@tt.f(ad,'body') != ''}" th:text="${@tt.excerpt(@tt.f(ad,'body'), 120)}"></p>
+    <div class="ad-foot">
+      <span th:if="${ad.contactName != null}" th:text="'👤 ' + ${ad.contactName}"></span>
+      <a th:if="${ad.contactPhone != null}" class="btn btn-sm btn-primary" th:href="'tel:' + ${ad.contactPhone}" th:text="'📞 ' + ${ad.contactPhone}"></a>
+      <a th:if="${ad.linkUrl != null}" class="btn btn-sm btn-ghost" th:href="${ad.linkUrl}" target="_blank" rel="noopener">↗</a>
+    </div>
+  </div>
+</article>
+
+<a th:fragment="postCard(p, href, meta)" class="card post-card" th:href="@{${href}}">
+  <div class="pc-img" th:with="c=${@site.cover(p)}" th:if="${@site.cover(p) != ''}"><img th:src="@{${c}}" alt="" loading="lazy"></div>
+  <div class="pc-body"><span th:if="${meta != null}" class="pc-meta" th:utext="${meta}"></span><h3 th:text="${@tt.f(p,'title')}"></h3><p th:text="${@tt.excerpt(@tt.f(p,'body'), 110)}"></p></div>
+</a>
+
+<div th:fragment="lightbox" class="lightbox" hidden><button class="lb-close" aria-label="close">✕</button><button class="lb-prev" aria-label="prev">‹</button><img alt=""><button class="lb-next" aria-label="next">›</button></div>
+</html>

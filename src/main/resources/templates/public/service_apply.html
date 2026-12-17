@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${@tt.f(dt,'name')})}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<section th:replace="~{fragments/layout :: pageHead(${@tt.f(dt,'name')}, ${@tt.f(dt,'desc')}, '/services', #{nav_services})}"></section>
+<section class="sec"><div class="wrap two-col apply-layout">
+  <aside class="card pad-lg info-box">
+    <div class="meta-grid">
+      <div><span th:text="#{processing_time}"></span><b th:text="${dt.processingDays} + ' ' + #{days}"></b></div>
+      <div><span th:text="#{fee}"></span><b th:text="${dt.fee.signum() > 0} ? '₹' + ${dt.fee} : #{free}"></b></div>
+      <div class="full"><span th:text="#{authority}"></span><b th:text="${@tt.f(dt,'authority')}"></b></div>
+    </div>
+    <th:block th:if="${@tt.f(dt,'eligibility') != ''}"><h3 th:text="#{eligibility}"></h3><p th:utext="${@tt.nl(@tt.f(dt,'eligibility'))}"></p></th:block>
+    <th:block th:if="${!#lists.isEmpty(@tt.lines(@tt.f(dt,'requiredDocs')))}"><h3 th:text="#{required_documents}"></h3>
+      <ul class="ticks"><li th:each="x : ${@tt.lines(@tt.f(dt,'requiredDocs'))}" th:text="${x}"></li></ul></th:block>
+    <th:block th:if="${@tt.f(dt,'rules') != ''}"><h3 th:text="#{rules}"></h3><p class="small" th:utext="${@tt.nl(@tt.f(dt,'rules'))}"></p></th:block>
+    <a th:if="${dt.formFile != null}" class="btn btn-ghost" th:href="@{${@site.url(dt.formFile)}}" target="_blank" th:text="'⬇ ' + #{download_form}"></a>
+  </aside>
+
+  <form class="card pad-lg form" method="post" th:action="@{/services/{c}(c=${dt.code})}" enctype="multipart/form-data" id="apply" novalidate>
+    <h2 th:text="'📝 ' + #{apply_for} + ' ' + ${@tt.f(dt,'name')}"></h2>
+    <fieldset><legend th:text="#{applicant_details}"></legend>
+      <label><th:block th:text="#{full_name} + ' *'"/><input name="full_name" required maxlength="150" th:value="${form.get('full_name')}" autocomplete="name"></label>
+      <label><th:block th:text="#{relative_name}"/><input name="relative_name" maxlength="150" th:value="${form.get('relative_name')}"></label>
+      <div class="row2">
+        <label><th:block th:text="#{mobile} + ' *'"/><input name="mobile" required inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" th:value="${form.get('mobile')}" autocomplete="tel"></label>
+        <label><th:block th:text="#{email}"/> <small th:text="'(' + #{optional} + ')'"></small><input type="email" name="email" maxlength="150" th:value="${form.get('email')}" autocomplete="email"></label>
+      </div>
+      <label th:if="${dt.aadhaarRequired}"><th:block th:text="#{aadhaar} + ' *'"/><input name="aadhaar" required inputmode="numeric" pattern="[0-9 ]{12,14}" maxlength="14" autocomplete="off"><small class="muted" th:text="#{aadhaar_note}"></small></label>
+      <label><th:block th:text="#{address} + ' *'"/><textarea name="address" rows="2" required maxlength="1000" th:text="${form.get('address')}"></textarea></label>
+      <div class="row2">
+        <label><th:block th:text="#{ward}"/><input name="ward" maxlength="30" th:value="${form.get('ward')}"></label>
+        <label><th:block th:text="#{village}"/><input name="village" maxlength="100" th:value="${form.get('village')}"></label>
+      </div>
+      <label><th:block th:text="#{purpose}"/><input name="purpose" maxlength="500" th:value="${form.get('purpose')}"></label>
+    </fieldset>
+
+    <fieldset th:if="${!#lists.isEmpty(fields)}"><legend th:text="#{doc_details}"></legend>
+      <div class="row2 wrap-row">
+        <label th:each="fd : ${fields}" th:class="${fd.get('type') == 'textarea'} ? 'full'"><th:block th:text="${@tt.fieldLabel(fd)} + (${fd.get('required') == true} ? ' *' : '')"/>
+          <textarea th:if="${fd.get('type') == 'textarea'}" th:name="'x_' + ${fd.get('key')}" rows="2" th:required="${fd.get('required') == true}" th:text="${form.get('x_' + fd.get('key'))}"></textarea>
+          <input th:unless="${fd.get('type') == 'textarea'}" th:type="${fd.get('type') == 'date'} ? 'date' : 'text'" th:name="'x_' + ${fd.get('key')}" th:required="${fd.get('required') == true}" th:value="${form.get('x_' + fd.get('key'))}" maxlength="1000">
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset><legend th:text="#{supporting_docs}"></legend>
+      <label class="drop"><input type="file" name="docs" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" data-files>
+        <span th:text="'📎 ' + #{upload_hint(${maxMb})}"></span><ul class="file-names"></ul></label>
+    </fieldset>
+
+    <label class="check"><input type="checkbox" name="declaration" value="1" required> <span th:text="#{declaration}"></span></label>
+    <label class="captcha"><th:block th:text="#{captcha} + ': '"/><b th:text="${captchaQ}"></b><input name="captcha" required inputmode="numeric" autocomplete="off"></label>
+    <button class="btn btn-primary btn-lg btn-block" th:text="#{submit} + ' →'"></button>
+  </form>
+</div></section>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

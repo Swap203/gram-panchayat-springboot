@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${@tt.t('Theme & Layout','थीम व मांडणी')})}"></head>
+<body>
+<th:block th:replace="~{fragments/admin :: side}"></th:block>
+<div class="main">
+  <header th:replace="~{fragments/admin :: top(${@tt.t('Theme & Layout','थीम व मांडणी')})}"></header>
+  <div class="content">
+    <th:block th:replace="~{fragments/admin :: flash}"></th:block>
+<form method="post" enctype="multipart/form-data" class="form theme-form" th:action="@{/admin/theme}">
+<div class="grid2 wide-left">
+<div>
+  <section class="card"><h2 th:text="'🎨 ' + ${@tt.t('Colour theme','रंगसंगती')}"></h2>
+    <div class="presets">
+      <label th:each="p : ${@theme.presets}" class="preset"><input type="radio" name="theme_preset" th:value="${p.key()}" th:checked="${@settings.get('theme_preset','saffron') == p.key()}">
+        <span class="sw"><i th:style="'background:' + ${p.primary()}"></i><i th:style="'background:' + ${p.secondary()}"></i><i th:style="'background:' + ${p.accent()}"></i></span><b th:text="${@tt.t(p.en(), p.mr())}"></b></label>
+    </div>
+    <label class="check mt"><input type="checkbox" name="use_custom" value="1" th:checked="${@settings.get('theme_primary') != ''}" id="useCustom"> <span th:text="${@tt.t('Use my own colours instead','त्याऐवजी स्वतःचे रंग वापरा')}"></span></label>
+    <div class="grid3 custom-colors">
+      <label><th:block th:text="${@tt.t('Primary','मुख्य')}"/><input type="color" name="theme_primary" th:value="${@theme.primary()}"></label>
+      <label><th:block th:text="${@tt.t('Secondary','दुय्यम')}"/><input type="color" name="theme_secondary" th:value="${@theme.secondary()}"></label>
+      <label><th:block th:text="${@tt.t('Accent / buttons','उठावदार / बटणे')}"/><input type="color" name="theme_accent" th:value="${@theme.accent()}"></label>
+    </div>
+    <button class="btn btn-sm" name="reset" value="1" th:text="${@tt.t('Reset to preset colours','पूर्वनिर्धारित रंग परत आणा')}"></button>
+  </section>
+
+  <section class="card"><h2 th:text="'🧩 ' + ${@tt.t('Layout','मांडणी')}"></h2>
+    <div class="choice-grid">
+      <fieldset><legend th:text="${@tt.t('Header style','शीर्ष भाग')}"></legend>
+        <label class="radio-card"><input type="radio" name="theme_header" value="classic" th:checked="${@theme.header() == 'classic'}"><span th:text="'▭▬ ' + ${@tt.t('Classic – logo left, coloured menu bar','क्लासिक – डावीकडे लोगो, रंगीत मेनू')}"></span></label>
+        <label class="radio-card"><input type="radio" name="theme_header" value="centered" th:checked="${@theme.header() == 'centered'}"><span th:text="'◉ ' + ${@tt.t('Centered – logo in middle','मध्यभागी लोगो')}"></span></label>
+        <label class="radio-card"><input type="radio" name="theme_header" value="minimal" th:checked="${@theme.header() == 'minimal'}"><span th:text="'▁ ' + ${@tt.t('Minimal – single white bar','साधा – एकच पांढरा पट्टा')}"></span></label></fieldset>
+      <fieldset><legend th:text="${@tt.t('Home page banner','मुख्यपृष्ठ बॅनर')}"></legend>
+        <label class="radio-card"><input type="radio" name="hero_style" value="slider" th:checked="${@theme.hero() == 'slider'}"><span th:text="${@tt.t('Photo slider (from Home Slider)','फोटो स्लाइडर (मुख्यपृष्ठ स्लाइडरमधून)')}"></span></label>
+        <label class="radio-card"><input type="radio" name="hero_style" value="split" th:checked="${@theme.hero() == 'split'}"><span th:text="${@tt.t('Banner + latest notices panel','बॅनर + ताज्या सूचना')}"></span></label>
+        <label class="radio-card"><input type="radio" name="hero_style" value="compact" th:checked="${@theme.hero() == 'compact'}"><span th:text="${@tt.t('Compact banner','लहान बॅनर')}"></span></label></fieldset>
+      <fieldset><legend th:text="${@tt.t('Page width','पानाची रुंदी')}"></legend>
+        <label class="radio-card"><input type="radio" name="layout_width" value="full" th:checked="${@theme.width() == 'full'}"><span th:text="${@tt.t('Full width','पूर्ण रुंदी')}"></span></label>
+        <label class="radio-card"><input type="radio" name="layout_width" value="boxed" th:checked="${@theme.width() == 'boxed'}"><span th:text="${@tt.t('Boxed (centered page)','बॉक्स (मध्यवर्ती पान)')}"></span></label></fieldset>
+      <fieldset><legend th:text="${@tt.t('Card style','कार्ड शैली')}"></legend>
+        <label class="radio-card"><input type="radio" name="card_style" value="soft" th:checked="${@theme.cards() == 'soft'}"><span th:text="${@tt.t('Soft shadow','मृदू सावली')}"></span></label>
+        <label class="radio-card"><input type="radio" name="card_style" value="flat" th:checked="${@theme.cards() == 'flat'}"><span th:text="${@tt.t('Flat','सपाट')}"></span></label>
+        <label class="radio-card"><input type="radio" name="card_style" value="bordered" th:checked="${@theme.cards() == 'bordered'}"><span th:text="${@tt.t('Bordered','किनार')}"></span></label></fieldset>
+      <fieldset><legend th:text="${@tt.t('Footer','तळभाग')}"></legend>
+        <label class="radio-card"><input type="radio" name="footer_style" value="dark" th:checked="${@theme.footer() == 'dark'}"><span th:text="${@tt.t('Dark','गडद')}"></span></label>
+        <label class="radio-card"><input type="radio" name="footer_style" value="light" th:checked="${@theme.footer() == 'light'}"><span th:text="${@tt.t('Light','फिकट')}"></span></label></fieldset>
+      <fieldset><legend th:text="${@tt.t('Font','अक्षरशैली')}"></legend>
+        <select name="theme_font"><option th:each="fo : ${@theme.fonts}" th:value="${fo.key()}" th:selected="${@theme.font().key() == fo.key()}" th:text="${fo.name()}"></option></select>
+        <label><th:block th:text="${@tt.t('Corner roundness','कोपऱ्यांची गोलाई')} + ' '"/><output id="rv" th:text="${@theme.radius()}"></output>px<input type="range" min="0" max="28" name="corner_radius" th:value="${@theme.radius()}" oninput="document.getElementById('rv').value=this.value"></label>
+      </fieldset>
+    </div>
+  </section>
+
+  <section class="card"><h2 th:text="'🖼️ ' + ${@tt.t('Banner text & image (used when slider is off or empty)','बॅनर मजकूर व प्रतिमा (स्लाइडर बंद/रिकामा असल्यास)')}"></h2>
+    <div class="bi"><label><th:block th:text="${@tt.t('Title','शीर्षक')} + ' '"/><span class="lg">मराठी</span><input name="hero_title_mr" th:value="${@settings.get('hero_title_mr')}"></label><label><th:block th:text="${@tt.t('Title','शीर्षक')} + ' '"/><span class="lg">English</span><input name="hero_title_en" th:value="${@settings.get('hero_title_en')}"></label></div>
+    <div class="bi"><label><th:block th:text="${@tt.t('Sub-title','उपशीर्षक')} + ' '"/><span class="lg">मराठी</span><input name="hero_sub_mr" th:value="${@settings.get('hero_sub_mr')}"></label><label><th:block th:text="${@tt.t('Sub-title','उपशीर्षक')} + ' '"/><span class="lg">English</span><input name="hero_sub_en" th:value="${@settings.get('hero_sub_en')}"></label></div>
+    <label><th:block th:text="${@tt.t('Background image','पार्श्वभूमी प्रतिमा')}"/><img th:if="${@settings.get('hero_image') != ''}" class="thumb" th:src="@{${@site.url(@settings.get('hero_image'))}}" alt=""><input type="file" name="hero_image" accept="image/*"></label>
+    <p class="help"><a th:href="@{/admin/manage/slides}" th:text="'🎞️ ' + ${@tt.t('Manage slider images →','स्लाइडर प्रतिमा व्यवस्थापित करा →')}"></a></p>
+  </section>
+</div>
+<div>
+  <section class="card sticky-card"><h2 th:text="'📐 ' + ${@tt.t('Home page sections','मुख्यपृष्ठ विभाग')}"></h2>
+    <p class="help" th:text="${@tt.t('Drag to reorder (or use the arrows). Untick to hide a section.','क्रम बदलण्यासाठी ओढा (किंवा बाण वापरा). विभाग लपवण्यासाठी खूण काढा.')}"></p>
+    <ul class="sortable" id="sortable">
+      <li th:each="s : ${@theme.homeSections()}" draggable="true"><span class="grip">⋮⋮</span><input type="hidden" name="order" th:value="${s.key}">
+        <label class="check"><input type="checkbox" name="on" th:value="${s.key}" th:checked="${s.value}"> <span th:text="${@tt.pair(@theme.sections.get(s.key))}"></span></label>
+        <span class="arrows"><button type="button" class="up">▲</button><button type="button" class="down">▼</button></span></li>
+    </ul>
+    <div class="form-actions"><button class="btn btn-primary btn-block" th:text="'💾 ' + ${@tt.t('Save theme & layout','थीम व मांडणी जतन करा')}"></button>
+      <a class="btn btn-block" th:href="@{/}" target="_blank" th:text="'🌐 ' + ${@tt.t('Preview website','वेबसाइट पहा')}"></a></div>
+  </section>
+</div>
+</div>
+</form>
+<script>
+(function(){var ul=document.getElementById('sortable'),drag=null;
+ul.addEventListener('dragstart',function(e){drag=e.target.closest('li');drag.classList.add('dragging');});
+ul.addEventListener('dragend',function(){if(drag)drag.classList.remove('dragging');drag=null;});
+ul.addEventListener('dragover',function(e){e.preventDefault();var li=e.target.closest('li');if(!li||li===drag)return;var r=li.getBoundingClientRect();ul.insertBefore(drag,(e.clientY-r.top)>r.height/2?li.nextSibling:li);});
+ul.addEventListener('click',function(e){var li=e.target.closest('li');if(e.target.classList.contains('up')&&li.previousElementSibling)ul.insertBefore(li,li.previousElementSibling);if(e.target.classList.contains('down')&&li.nextElementSibling)ul.insertBefore(li.nextElementSibling,li);});
+var uc=document.getElementById('useCustom'),cc=document.querySelector('.custom-colors');function t(){cc.style.opacity=uc.checked?1:.4;}uc.onchange=t;t();
+document.querySelectorAll('.custom-colors input').forEach(function(i){i.addEventListener('input',function(){uc.checked=true;t();});});
+})();
+</script>
+
+  </div>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

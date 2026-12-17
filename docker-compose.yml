@@ -1,0 +1,29 @@
+# docker compose up -d --build   → http://localhost:8080  (admin login at /admin)
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: gram_panchayat
+      MYSQL_USER: gp_user
+      MYSQL_PASSWORD: ${DB_PASS:-change_me_strong}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:-change_me_root}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes: [dbdata:/var/lib/mysql]
+    healthcheck: { test: ["CMD", "mysqladmin", "ping", "-h", "localhost"], interval: 10s, retries: 10 }
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["8080:8080"]
+    environment:
+      DB_URL: jdbc:mysql://db:3306/gram_panchayat?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Kolkata
+      DB_USER: gp_user
+      DB_PASS: ${DB_PASS:-change_me_strong}
+      APP_URL: ${APP_URL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@12345}
+      VILLAGE_MR: ${VILLAGE_MR:-}
+      VILLAGE_EN: ${VILLAGE_EN:-}
+      SEED_DEMO: ${SEED_DEMO:-true}
+    volumes: [appdata:/data]
+volumes: { dbdata: {}, appdata: {} }

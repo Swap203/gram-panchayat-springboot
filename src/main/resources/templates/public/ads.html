@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav_ads})}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<section th:replace="~{fragments/layout :: pageHead(#{nav_ads}, null, null, null)}"></section>
+<section class="sec"><div class="wrap">
+  <div class="chips"><a th:class="${cat == ''} ? 'chip on' : 'chip'" href="?" th:text="#{all}"></a>
+    <a th:each="c : ${@tt.options('ad')}" th:class="${cat == c.key} ? 'chip on' : 'chip'" th:href="'?cat=' + ${c.key}" th:text="${c.value}"></a></div>
+  <div class="ads-grid"><th:block th:each="ad : ${ads}"><article th:replace="~{fragments/layout :: adCard(${ad})}"></article></th:block></div>
+  <p th:if="${#lists.isEmpty(ads)}" class="muted center pad" th:text="#{no_records}"></p>
+</div></section>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

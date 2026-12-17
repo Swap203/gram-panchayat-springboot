@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${@tt.f(post,'title')})}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<section th:replace="~{fragments/layout :: pageHead(${@tt.f(post,'title')}, ${@tt.cat('gallery', post.category)} + (${post.eventDate != null} ? ' · ' + ${@tt.date(post.eventDate)} : '') + (${post.location != null} ? ' · 📍 ' + ${post.location} : ''), '/gallery', #{nav_gallery})}"></section>
+<section class="sec"><div class="wrap">
+  <div th:if="${@tt.f(post,'body') != ''}" class="prose mb" th:utext="${@tt.rich(@tt.f(post,'body'))}"></div>
+  <div class="photo-grid" data-lightbox>
+    <th:block th:each="m : ${media}"><a th:if="${m.kind == 'image'}" th:href="@{${@site.url(m.path)}}" class="ph"><img th:src="@{${@site.url(m.path)}}" th:alt="${m.caption}" loading="lazy"></a></th:block>
+  </div>
+  <th:block th:if="${@tt.youtube(post.videoUrl) != null or #lists.size(media.?[kind != 'image']) > 0}">
+    <h2 class="mt" th:text="#{videos}"></h2>
+    <div class="grid-2">
+      <div th:if="${@tt.youtube(post.videoUrl) != null}" class="video"><iframe th:src="${@tt.youtube(post.videoUrl)}" allowfullscreen loading="lazy" title="video"></iframe></div>
+      <th:block th:each="v : ${media}">
+        <div th:if="${v.kind == 'youtube' and @tt.youtube(v.path) != null}" class="video"><iframe th:src="${@tt.youtube(v.path)}" allowfullscreen loading="lazy" title="video"></iframe></div>
+        <div th:if="${v.kind == 'video'}" class="video"><video controls preload="metadata" th:src="@{${@site.url(v.path)}}"></video></div>
+      </th:block>
+    </div>
+  </th:block>
+  <p class="mt"><a class="btn btn-ghost" th:href="@{/gallery}" th:text="'← ' + #{back}"></a></p>
+</div></section>
+<div th:replace="~{fragments/layout :: lightbox}"></div>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

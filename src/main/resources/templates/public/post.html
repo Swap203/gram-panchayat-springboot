@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${@tt.f(post,'title')})}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<th:block th:with="secUrl=${post.type == 'notice' or post.type == 'news' ? '/notices' : (post.type == 'event' ? '/events' : (post.type == 'scheme' ? '/schemes' : (post.type == 'development' ? '/development' : (post.type == 'document' ? '/documents' : (post.type == 'ad' ? '/ads' : '/about')))))},
+                   secKey=${post.type == 'notice' or post.type == 'news' ? 'nav_notices' : (post.type == 'event' ? 'nav_events' : (post.type == 'scheme' ? 'nav_schemes' : (post.type == 'development' ? 'nav_development' : (post.type == 'document' ? 'nav_documents' : (post.type == 'ad' ? 'nav_ads' : 'nav_about')))))}">
+<section th:replace="~{fragments/layout :: pageHead(${@tt.f(post,'title')}, null, ${secUrl}, #{__${secKey}__})}"></section>
+<section class="sec"><div class="wrap two-col post-layout">
+  <article class="card pad-lg prose">
+    <div class="meta-row">
+      <span th:text="'📅 ' + ${@tt.date(post.type == 'event' and post.eventDate != null ? post.eventDate : post.createdAt)}"></span>
+      <th:block th:if="${post.type == 'event'}">
+        <span th:if="${post.endDate != null and post.endDate != post.eventDate}" th:text="'→ ' + ${@tt.date(post.endDate)}"></span>
+        <span th:if="${post.eventTime != null}" th:text="'🕘 ' + ${post.eventTime}"></span>
+        <span th:text="${@tt.cat('event', post.category)}"></span>
+      </th:block>
+      <span th:if="${post.location != null}" th:text="'📍 ' + ${post.location}"></span>
+      <span th:if="${post.type == 'development'}" class="badge badge-info" th:text="${@tt.cat('dev', post.category)}"></span>
+    </div>
+    <img th:if="${post.image != null}" class="rounded mb" th:src="@{${@site.url(post.image)}}" alt="">
+    <div th:utext="${@tt.rich(@tt.f(post,'body'))}"></div>
+    <table th:if="${post.type == 'development'}" class="table mt">
+      <tr th:if="${post.contactName != null}"><th th:text="${@tt.t('Fund / scheme','निधी / योजना')}"></th><td th:text="${post.contactName}"></td></tr>
+      <tr th:if="${post.contactPhone != null}"><th th:text="${@tt.t('Sanctioned cost (₹)','मंजूर रक्कम (₹)')}"></th><td th:text="${post.contactPhone}"></td></tr>
+      <tr th:if="${post.eventDate != null}"><th th:text="${@tt.t('Start','सुरुवात')}"></th><td th:text="${@tt.date(post.eventDate)}"></td></tr>
+      <tr th:if="${post.endDate != null}"><th th:text="${@tt.t('Completion','पूर्णत्व')}"></th><td th:text="${@tt.date(post.endDate)}"></td></tr>
+    </table>
+    <p th:if="${post.type != 'development' and (post.contactName != null or post.contactPhone != null)}" class="mt">
+      <th:block th:text="'👤 ' + ${post.contactName ?: ''}"/> <a th:if="${post.contactPhone != null}" th:href="'tel:' + ${post.contactPhone}" th:text="'· 📞 ' + ${post.contactPhone}"></a></p>
+    <p th:if="${post.type == 'scheme' and post.endDate != null}" class="alert alert-warning" th:text="'⏳ ' + #{last_date} + ': ' + ${@tt.date(post.endDate)}"></p>
+    <div class="hero-btns mt">
+      <a th:if="${post.file != null}" class="btn btn-primary" th:href="@{${@site.url(post.file)}}" target="_blank" th:text="'⬇ ' + #{download}"></a>
+      <a th:if="${post.linkUrl != null}" class="btn btn-accent" th:href="${post.linkUrl}" target="_blank" rel="noopener" th:text="'↗ ' + #{open_link}"></a>
+    </div>
+    <div th:if="${@tt.youtube(post.videoUrl) != null}" class="video mt"><iframe th:src="${@tt.youtube(post.videoUrl)}" allowfullscreen loading="lazy" title="video"></iframe></div>
+    <div th:if="${#lists.size(media.?[kind == 'image']) > 0}" class="photo-grid mt" data-lightbox>
+      <th:block th:each="m : ${media}"><a th:if="${m.kind == 'image'}" class="ph" th:href="@{${@site.url(m.path)}}"><img th:src="@{${@site.url(m.path)}}" alt="" loading="lazy"></a></th:block>
+    </div>
+  </article>
+  <aside>
+    <div th:if="${!#lists.isEmpty(related)}" class="card list"><h3 class="pad" th:text="#{__${secKey}__}"></h3>
+      <a th:each="r : ${related}" class="list-row" th:href="@{/post/{id}(id=${r.id})}"><span><strong th:text="${@tt.f(r,'title')}"></strong><small th:text="${@tt.date(r.createdAt)}"></small></span></a></div>
+    <a class="card cta-card" th:href="@{/services}"><span>📝</span><strong th:text="#{quick_services}"></strong><small th:text="#{quick_services_sub}"></small></a>
+  </aside>
+</div></section>
+<div th:replace="~{fragments/layout :: lightbox}"></div>
+</th:block>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

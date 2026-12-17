@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${@tt.t('Reports','अहवाल')})}"></head>
+<body>
+<th:block th:replace="~{fragments/admin :: side}"></th:block>
+<div class="main">
+  <header th:replace="~{fragments/admin :: top(${@tt.t('Reports','अहवाल')})}"></header>
+  <div class="content">
+    <th:block th:replace="~{fragments/admin :: flash}"></th:block>
+<form class="card filters" method="get" th:action="@{/admin/reports}">
+  <select name="type"><option value="" th:text="${@tt.t('All documents','सर्व दस्तऐवज')}"></option><option th:each="t : ${types}" th:value="${t.id}" th:selected="${p.get('type') == '' + t.id}" th:text="${@tt.f(t,'name')}"></option></select>
+  <label class="inline"><th:block th:text="${@tt.t('From','पासून')}"/> <input type="date" name="from" th:value="${p.get('from')}"></label>
+  <label class="inline"><th:block th:text="${@tt.t('To','पर्यंत')}"/> <input type="date" name="to" th:value="${p.get('to')}"></label>
+  <button class="btn btn-primary" th:text="${@tt.t('Show','दाखवा')}"></button>
+  <a class="btn" th:href="${@tt.qs(queryString, 'export', 'csv')}" th:text="'⬇ ' + ${@tt.t('Export CSV (Excel)','CSV (Excel) निर्यात')}"></a>
+  <button type="button" class="btn" onclick="print()">🖨</button>
+</form>
+<section class="card"><h2 th:text="${@tt.t('Applications by document and status','दस्तऐवज व स्थितीनुसार अर्ज')}"></h2>
+<div class="table-wrap"><table class="table report">
+  <thead><tr><th th:text="${@tt.t('Document','दस्तऐवज')}"></th><th th:each="s : ${colTotals.keySet()}" th:text="${@tt.status(s)}"></th><th th:text="${@tt.t('Total','एकूण')}"></th></tr></thead>
+  <tbody><tr th:each="r : ${matrix}"><td th:text="${@tt.f(typeMap.get(r.key),'name')}"></td>
+    <td th:each="s : ${colTotals.keySet()}" th:text="${r.value.containsKey(s)} ? ${r.value.get(s)} : '–'"></td>
+    <td><b th:text="${@tt.sum(r.value.values())}"></b></td></tr></tbody>
+  <tfoot><tr><th th:text="${@tt.t('Total','एकूण')}"></th><th th:each="c : ${colTotals}" th:text="${c.value}"></th><th th:text="${grand}"></th></tr></tfoot>
+</table></div>
+<p class="muted"><th:block th:text="${@tt.t('Valid certificates issued (all time)','आजपर्यंत दिलेले वैध दाखले')} + ': '"/><b th:text="${certCount}"></b></p></section>
+
+  </div>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

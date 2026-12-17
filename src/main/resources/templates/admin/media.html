@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${@tt.t('Photos & videos','फोटो व व्हिडिओ')} + ' – ' + ${@tt.f(post,'title')})}"></head>
+<body>
+<th:block th:replace="~{fragments/admin :: side}"></th:block>
+<div class="main">
+  <header th:replace="~{fragments/admin :: top(${@tt.t('Photos & videos','फोटो व व्हिडिओ')} + ' – ' + ${@tt.f(post,'title')})}"></header>
+  <div class="content">
+    <th:block th:replace="~{fragments/admin :: flash}"></th:block>
+<form method="post" enctype="multipart/form-data" class="card form" th:action="@{/admin/media/{id}(id=${post.id})}">
+  <div class="grid3">
+    <label><th:block th:text="'📷 ' + ${@tt.t('Photos (select many, up to 10 MB each)','फोटो (अनेक निवडा, प्रत्येकी १० MB पर्यंत)')}"/><input type="file" name="photos" multiple accept="image/*"></label>
+    <label><th:block th:text="'🎬 ' + ${@tt.t('Video files MP4/WebM (up to 100 MB)','व्हिडिओ MP4/WebM (१०० MB पर्यंत)')}"/><input type="file" name="videos" multiple accept="video/mp4,video/webm"></label>
+    <label><th:block th:text="'▶️ ' + ${@tt.t('or YouTube link','किंवा YouTube लिंक')}"/><input name="youtube" placeholder="https://youtu.be/…"></label>
+  </div>
+  <button class="btn btn-primary" th:text="'⬆ ' + ${@tt.t('Upload','अपलोड')}"></button>
+</form>
+<section class="card"><div class="media-grid">
+  <div th:each="m : ${media}" class="media-item">
+    <img th:if="${m.kind == 'image'}" th:src="@{${@site.url(m.path)}}" alt="">
+    <video th:if="${m.kind == 'video'}" th:src="@{${@site.url(m.path)}}" preload="metadata" controls></video>
+    <div th:if="${m.kind == 'youtube'}" class="yt">▶ YouTube<br><small th:text="${m.path}"></small></div>
+    <form method="post" th:action="@{/admin/media/delete/{id}(id=${m.id})}" th:attr="data-confirm=${@tt.t('Remove?','काढायचे?')}"><button class="btn btn-sm btn-danger">🗑</button></form>
+  </div>
+  <p th:if="${#lists.isEmpty(media)}" class="muted" th:text="${@tt.t('No photos yet.','अद्याप फोटो नाहीत.')}"></p>
+</div></section>
+<p><a class="btn" href="javascript:history.back()" th:text="'← ' + ${@tt.t('Back','मागे')}"></a> <a class="btn" target="_blank" th:href="${post.type == 'gallery'} ? @{/gallery/{id}(id=${post.id})} : @{/post/{id}(id=${post.id})}" th:text="'🌐 ' + ${@tt.t('View on website','वेबसाइटवर पहा')}"></a></p>
+
+  </div>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

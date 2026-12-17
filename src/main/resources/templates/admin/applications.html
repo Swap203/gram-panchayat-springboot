@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${@tt.t('Applications','अर्ज')})}"></head>
+<body>
+<th:block th:replace="~{fragments/admin :: side}"></th:block>
+<div class="main">
+  <header th:replace="~{fragments/admin :: top(${@tt.t('Applications','अर्ज')})}"></header>
+  <div class="content">
+    <th:block th:replace="~{fragments/admin :: flash}"></th:block>
+<form class="card filters" method="get" th:action="@{/admin/applications}">
+  <input name="q" th:value="${p.get('q')}" th:placeholder="${@tt.t('App no., name or mobile','अर्ज क्र., नाव किंवा मोबाईल')}">
+  <select name="status"><option value="" th:text="${@tt.t('All statuses','सर्व स्थिती')}"></option>
+    <option th:each="s : ${ {'SUBMITTED','UNDER_VERIFICATION','PENDING_DOCUMENTS','APPROVED','REJECTED','DOCUMENT_GENERATED','READY_FOR_COLLECTION'}}" th:value="${s}" th:selected="${p.get('status') == s}" th:text="${@tt.status(s)}"></option></select>
+  <select name="type"><option value="" th:text="${@tt.t('All documents','सर्व दस्तऐवज')}"></option>
+    <option th:each="t : ${types}" th:value="${t.id}" th:selected="${p.get('type') == '' + t.id}" th:text="${@tt.f(t,'name')}"></option></select>
+  <input type="date" name="from" th:value="${p.get('from')}"><input type="date" name="to" th:value="${p.get('to')}">
+  <label class="inline"><input type="checkbox" name="pending" value="1" th:checked="${p.containsKey('pending')}"> <th:block th:text="${@tt.t('Pending only','फक्त प्रलंबित')}"/></label>
+  <button class="btn btn-primary" th:text="${@tt.t('Filter','शोधा')}"></button>
+  <a class="btn" th:href="@{/admin/reports} + ${@tt.qs(queryString, 'export', 'csv')}">⬇ CSV</a>
+</form>
+<section class="card"><p class="muted small" th:text="${items.totalElements} + ' ' + ${@tt.t('applications','अर्ज')}"></p>
+  <div th:replace="~{admin/_apps_table :: table(${items.content}, ${typeMap})}"></div>
+  <nav th:replace="~{fragments/admin :: pager(${items})}"></nav></section>
+
+  </div>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

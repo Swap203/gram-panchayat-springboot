@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="${@tt.t('Staff Login','कर्मचारी लॉगिन')} + ' · ' + ${@settings.l('gp_name')}"></title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" th:href="@{/css/admin.css}"><style th:utext="${@theme.cssVars()}"></style></head>
+<body class="login-body">
+<form class="login card" method="post" th:action="@{/admin/login}">
+  <div class="login-ic">🏛️</div>
+  <h1 th:text="${@settings.l('gp_name')}"></h1>
+  <p class="muted" th:text="${@tt.t('Staff login – Admin panel','कर्मचारी लॉगिन – प्रशासन पॅनेल')}"></p>
+  <div th:if="${param.error != null and param.error[0] == 'locked'}" class="alert alert-error" th:text="${@tt.t('Too many failed attempts. Try again after 15 minutes.','खूप चुकीचे प्रयत्न. १५ मिनिटांनी पुन्हा प्रयत्न करा.')}"></div>
+  <div th:if="${param.error != null and param.error[0] != 'locked'}" class="alert alert-error" th:text="${@tt.t('Invalid username or password.','चुकीचे वापरकर्ता नाव किंवा पासवर्ड.')}"></div>
+  <div th:if="${param.logout != null}" class="alert alert-success" th:text="${@tt.t('You have been logged out.','आपण बाहेर पडलात.')}"></div>
+  <label><th:block th:text="${@tt.t('Username','वापरकर्ता नाव')}"/><input name="username" required autofocus autocomplete="username"></label>
+  <label><th:block th:text="${@tt.t('Password','पासवर्ड')}"/><input type="password" name="password" required autocomplete="current-password"></label>
+  <button class="btn btn-primary btn-block" th:text="${@tt.t('Login','लॉगिन')}"></button>
+  <p class="center small"><a th:href="@{/}" th:text="'← ' + ${@tt.t('Back to website','वेबसाइटवर परत')}"></a> · <a th:href="'?lang=' + ${@tt.other()}" th:text="${@tt.mr()} ? 'English' : 'मराठी'"></a></p>
+</form>
+</body></html>

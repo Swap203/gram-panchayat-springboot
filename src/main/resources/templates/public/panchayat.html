@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav_panchayat})}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<section th:replace="~{fragments/layout :: pageHead(#{nav_panchayat}, ${@settings.l('gp_name')}, null, null)}"></section>
+<section class="sec"><div class="wrap">
+  <th:block th:each="grp : ${ {'elected','staff'} }" th:with="list=${grp == 'elected' ? elected : staff}">
+    <th:block th:if="${!#lists.isEmpty(list)}">
+    <h2 th:text="${grp == 'elected'} ? #{elected_members} : #{staff}"></h2>
+    <div class="people mb">
+      <div th:each="m : ${list}" class="card person">
+        <th:block th:replace="~{fragments/layout :: avatar(${m.photo}, ${@tt.f(m,'name')})}"></th:block>
+        <h3 th:text="${@tt.f(m,'name')}"></h3><span class="role" th:text="${@tt.f(m,'designation')}"></span>
+        <span th:if="${m.ward != null}" class="small muted" th:text="#{ward} + ' ' + ${m.ward}"></span>
+        <a th:if="${m.phone != null}" class="small" th:href="'tel:' + ${m.phone}" th:text="'📞 ' + ${m.phone}"></a>
+        <a th:if="${m.email != null}" class="small" th:href="'mailto:' + ${m.email}" th:text="'✉️ ' + ${m.email}"></a>
+        <details th:if="${@tt.f(m,'responsibilities') != ''}" class="small"><summary th:text="#{responsibilities}"></summary><span th:utext="${@tt.nl(@tt.f(m,'responsibilities'))}"></span></details>
+      </div>
+    </div>
+    </th:block>
+  </th:block>
+  <th:block th:if="${!#lists.isEmpty(committees)}">
+    <h2 th:text="#{committees}"></h2>
+    <div class="grid-3 mb"><div th:each="c : ${committees}" class="card pad-lg"><h3 th:text="'🤝 ' + ${@tt.f(c,'name')}"></h3><p class="muted" th:text="${@tt.f(c,'designation')}"></p><p th:if="${@tt.f(c,'responsibilities') != ''}" th:utext="${@tt.nl(@tt.f(c,'responsibilities'))}"></p></div></div>
+  </th:block>
+  <div class="two-col">
+    <div class="card pad-lg">
+      <h2 th:text="#{office_info}"></h2>
+      <img th:if="${@settings.get('office_photo') != ''}" class="rounded mb" th:src="@{${@site.url(@settings.get('office_photo'))}}" alt="">
+      <p>📍 <span th:utext="${@tt.nl(@settings.l('office_address'))}"></span></p>
+      <p th:text="'🕘 ' + ${@settings.l('office_hours')}"></p>
+      <p th:if="${@settings.get('office_phone') != ''}">📞 <a th:href="'tel:' + ${@settings.get('office_phone')}" th:text="${@settings.get('office_phone')}"></a></p>
+      <p th:if="${@settings.get('office_email') != ''}">✉️ <a th:href="'mailto:' + ${@settings.get('office_email')}" th:text="${@settings.get('office_email')}"></a></p>
+    </div>
+    <div class="card pad-lg">
+      <h2 th:text="#{important_contacts}"></h2>
+      <ul class="contacts">
+        <li th:each="line : ${@tt.lines(@settings.l('important_contacts'))}" th:with="parts=${line.split('-', 2)}">
+          <span th:text="${#strings.trim(parts[0])}"></span><a th:if="${parts.length > 1}" th:href="'tel:' + ${#strings.trim(parts[1])}" th:text="${#strings.trim(parts[1])}"></a></li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

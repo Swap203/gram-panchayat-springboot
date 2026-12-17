@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{__${titleKey}__})}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<section th:replace="~{fragments/layout :: pageHead(#{__${titleKey}__}, null, null, null)}"></section>
+<section class="sec"><div class="wrap">
+  <div th:if="${catList != null}" class="chips"><a th:class="${cat == ''} ? 'chip on' : 'chip'" href="?" th:text="#{all}"></a>
+    <a th:each="c : ${@tt.options(catList)}" th:class="${cat == c.key} ? 'chip on' : 'chip'" th:href="'?cat=' + ${c.key}" th:text="${c.value}"></a></div>
+  <div class="grid-3">
+    <a th:each="p : ${items}" class="card post-card" th:href="@{/post/{id}(id=${p.id})}">
+      <div class="pc-img" th:if="${@site.cover(p) != ''}"><img th:src="@{${@site.cover(p)}}" alt="" loading="lazy"></div>
+      <div class="pc-body">
+        <span th:if="${type == 'development'}" th:class="'badge badge-' + (${p.category == 'completed'} ? 'ok' : (${p.category == 'ongoing'} ? 'warn' : 'info'))" th:text="${@tt.cat('dev', p.category)}"></span>
+        <h3 th:text="${@tt.f(p,'title')}"></h3><p th:text="${@tt.excerpt(@tt.f(p,'body'), 130)}"></p>
+        <small th:if="${type == 'development'}" class="muted" th:text="(${p.location != null} ? '📍 ' + ${p.location} : '') + (${p.contactPhone != null} ? ' · ₹ ' + ${p.contactPhone} : '')"></small>
+        <small th:if="${type == 'scheme' and p.endDate != null}" class="muted" th:text="'⏳ ' + #{last_date} + ': ' + ${@tt.date(p.endDate)}"></small>
+      </div>
+    </a>
+  </div>
+  <p th:if="${items.empty}" class="muted center pad" th:text="#{no_records}"></p>
+  <nav th:replace="~{fragments/layout :: pager(${items})}"></nav>
+</div></section>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

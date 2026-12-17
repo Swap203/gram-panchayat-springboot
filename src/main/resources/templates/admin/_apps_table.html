@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<div th:fragment="table(items, typeMap)" class="table-wrap"><table class="table">
+  <thead><tr><th th:text="${@tt.t('App No.','अर्ज क्र.')}"></th><th th:text="${@tt.t('Applicant','अर्जदार')}"></th><th th:text="${@tt.t('Document','दस्तऐवज')}"></th><th th:text="${@tt.t('Mobile','मोबाईल')}"></th><th th:text="${@tt.t('Applied','दिनांक')}"></th><th th:text="${@tt.t('Status','स्थिती')}"></th><th></th></tr></thead>
+  <tbody>
+    <tr th:each="a : ${items}"><td><b th:text="${a.appNo}"></b> <span th:if="${a.source == 'manual'}" class="badge badge-info" th:text="${@tt.t('Manual','प्रत्यक्ष')}"></span></td><td th:text="${a.fullName}"></td><td th:text="${@tt.f(typeMap.get(a.documentTypeId),'name')}"></td><td th:text="${a.mobile}"></td>
+      <td th:text="${@tt.date(a.createdAt)}"></td><td><span th:class="'badge badge-' + ${@tt.badge(a.status)}" th:text="${@tt.status(a.status)}"></span></td>
+      <td><a class="btn btn-sm btn-primary" th:href="@{/admin/applications/{id}(id=${a.id})}" th:text="${@tt.t('Open','उघडा')}"></a></td></tr>
+    <tr th:if="${#lists.isEmpty(items)}"><td colspan="7" class="muted" th:text="${@tt.t('No applications.','अर्ज नाहीत.')}"></td></tr>
+  </tbody></table></div>
+</html>

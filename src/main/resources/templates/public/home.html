@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('')}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<th:block th:each="sec : ${sections}" th:if="${sec.value}"><th:block th:switch="${sec.key}">
+
+  <!-- HERO -->
+  <section th:case="'hero'" th:class="'hero hero-' + ${@theme.hero()}">
+    <div th:if="${@theme.hero() == 'slider' and !#lists.isEmpty(slides)}" class="slider" data-slider>
+      <div th:each="s, st : ${slides}" th:class="${st.first} ? 'slide on' : 'slide'" th:style="'background-image:url(' + @{${@site.url(s.image)}} + ')'">
+        <div class="slide-shade"></div>
+        <div class="wrap slide-text">
+          <h1 th:text="${@tt.f(s,'title')}"></h1>
+          <p th:if="${@tt.f(s,'body') != ''}" th:text="${@tt.f(s,'body')}"></p>
+          <div class="hero-btns">
+            <a class="btn btn-accent btn-lg" th:href="${s.linkUrl != null} ? ${s.linkUrl} : @{/services}" th:text="#{apply_now} + ' →'"></a>
+            <a class="btn btn-light btn-lg" th:href="@{/about}" th:text="#{know_more}"></a>
+          </div>
+        </div>
+      </div>
+      <th:block th:if="${#lists.size(slides) > 1}">
+        <button class="sl-nav prev" aria-label="Previous">‹</button><button class="sl-nav next" aria-label="Next">›</button>
+        <div class="sl-dots"><button th:each="s, st : ${slides}" th:class="${st.first} ? 'on'" th:attr="aria-label=${st.count}"></button></div>
+      </th:block>
+    </div>
+    <div th:unless="${@theme.hero() == 'slider' and !#lists.isEmpty(slides)}" class="hero-static"
+         th:with="bg=${@settings.get('hero_image') != '' ? @site.url(@settings.get('hero_image')) : (#lists.isEmpty(slides) ? '' : @site.url(slides[0].image))}"
+         th:style="${bg != ''} ? '--hero-bg:url(' + @{${bg}} + ')'">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow" th:text="#{welcome} + ' · ' + #{official_portal}"></span>
+          <h1 th:text="${@settings.l('hero_title') != ''} ? ${@settings.l('hero_title')} : ${@settings.l('gp_name')}"></h1>
+          <p th:text="${@settings.l('hero_sub') != ''} ? ${@settings.l('hero_sub')} : #{hero_tagline}"></p>
+          <div class="hero-btns">
+            <a class="btn btn-accent btn-lg" th:href="@{/services}" th:text="#{apply_now} + ' →'"></a>
+            <a class="btn btn-light btn-lg" th:href="@{/track}" th:text="#{nav_track}"></a>
+          </div>
+        </div>
+        <div th:if="${@theme.hero() == 'split'}" class="hero-panel card">
+          <h3 th:text="'📢 ' + #{latest_notices}"></h3>
+          <a th:each="n : ${@site.latest({'notice','news'}, 4)}" th:href="@{/post/{id}(id=${n.id})}"><span th:text="${@tt.date(n.createdAt)}"></span><th:block th:text="${@tt.f(n,'title')}"/></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div th:case="'ticker'" class="ticker"><div class="wrap ticker-in"><strong th:text="'📢 ' + #{important}"></strong>
+    <div class="ticker-track"><div class="ticker-move">
+      <a th:each="n : ${ticker}" th:href="@{/post/{id}(id=${n.id})}" th:text="${@tt.f(n,'title')}"></a>
+      <a th:each="n : ${ticker}" th:href="@{/post/{id}(id=${n.id})}" th:text="${@tt.f(n,'title')}" aria-hidden="true"></a>
+    </div></div>
+  </div></div>
+
+  <!-- SERVICES -->
+  <section th:case="'services'" class="sec sec-services"><div class="wrap">
+    <div class="sec-head"><div><h2 th:text="#{quick_services}"></h2><p th:text="#{quick_services_sub}"></p></div><a class="link" th:href="@{/services}" th:text="#{view_all} + ' →'"></a></div>
+    <div class="svc-grid">
+      <a th:each="d : ${docTypes}" class="card svc" th:href="@{/services/{c}(c=${d.code})}"><span class="svc-ic" th:text="${@tt.icon(d.code)}"></span><strong th:text="${@tt.f(d,'name')}"></strong>
+        <small th:text="${d.processingDays} + ' ' + #{days} + ' · ' + (${d.fee.signum() > 0} ? '₹' + ${d.fee} : #{free})"></small></a>
+    </div>
+  </div></section>
+
+  <!-- STATS -->
+  <section th:case="'stats'" class="sec sec-stats"><div class="wrap">
+    <h2 class="center" th:text="#{at_a_glance}"></h2>
+    <div class="stats">
+      <div class="stat" th:each="k : ${ {'population','households','area','wards'} }" th:if="${@settings.get(k) != ''}">
+        <span class="stat-ic" th:text="${k == 'population' ? '👨‍👩‍👧‍👦' : (k == 'households' ? '🏠' : (k == 'area' ? '🗺️' : '🗳️'))}"></span>
+        <b data-count th:text="${@settings.get(k)}"></b><span th:text="#{__${k}__}"></span></div>
+    </div>
+  </div></section>
+
+  <!-- ABOUT -->
+  <section th:case="'about'" class="sec sec-about"><div class="wrap about-grid"
+      th:with="ai=${@settings.get('office_photo') != '' ? @settings.get('office_photo') : (@settings.get('hero_image') != '' ? @settings.get('hero_image') : (#lists.isEmpty(slides) ? '' : slides[0].image))}">
+    <div class="about-img"><img th:if="${ai != ''}" th:src="@{${@site.url(ai)}}" alt="" loading="lazy"></div>
+    <div><span class="eyebrow" th:text="#{nav_about}"></span><h2 th:text="${@settings.l('village_name')}"></h2>
+      <p class="lead" th:utext="${@tt.nl(@settings.l('village_intro'))}"></p>
+      <a class="btn btn-primary" th:href="@{/about}" th:text="#{know_more} + ' →'"></a></div>
+  </div></section>
+
+  <!-- OFFICIALS -->
+  <section th:case="'officials'" class="sec sec-officials"><div class="wrap">
+    <div class="sec-head"><h2 th:text="#{our_panchayat}"></h2><a class="link" th:href="@{/panchayat}" th:text="#{view_all} + ' →'"></a></div>
+    <div class="people">
+      <div th:each="m : ${officials}" class="card person">
+        <th:block th:replace="~{fragments/layout :: avatar(${m.photo}, ${@tt.f(m,'name')})}"></th:block>
+        <h3 th:text="${@tt.f(m,'name')}"></h3><span class="role" th:text="${@tt.f(m,'designation')}"></span>
+        <a th:if="${m.phone != null}" th:href="'tel:' + ${m.phone}" class="small" th:text="'📞 ' + ${m.phone}"></a>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- NOTICES (+ events side by side) -->
+  <section th:case="'notices'" class="sec sec-notices"><div th:class="${eventsInNotices and !#lists.isEmpty(events)} ? 'wrap two-col' : 'wrap'">
+    <div>
+      <div class="sec-head"><h2 th:text="#{latest_notices}"></h2><a class="link" th:href="@{/notices}" th:text="#{view_all} + ' →'"></a></div>
+      <div class="card list">
+        <a th:each="n : ${notices}" class="list-row" th:href="@{/post/{id}(id=${n.id})}">
+          <span class="date-chip"><b th:text="${#temporals.format(n.createdAt,'dd')}"></b><th:block th:text="${@tt.mon(n.createdAt.monthValue)}"/></span>
+          <span><strong th:text="${@tt.f(n,'title')}"></strong> <span th:if="${n.isImportant}" class="badge badge-bad" th:text="#{important}"></span><small th:text="${@tt.excerpt(@tt.f(n,'body'), 90)}"></small></span></a>
+        <p th:if="${#lists.isEmpty(notices)}" class="muted pad" th:text="#{no_records}"></p>
+      </div>
+    </div>
+    <div th:if="${eventsInNotices and !#lists.isEmpty(events)}">
+      <div class="sec-head"><h2 th:text="#{upcoming_events}"></h2><a class="link" th:href="@{/events}" th:text="#{view_all} + ' →'"></a></div>
+      <div class="card list">
+        <a th:each="ev : ${events}" class="list-row" th:href="@{/post/{id}(id=${ev.id})}">
+          <span class="date-chip accent"><b th:text="${#temporals.format(ev.eventDate,'dd')}"></b><th:block th:text="${@tt.mon(ev.eventDate.monthValue)}"/></span>
+          <span><strong th:text="${@tt.f(ev,'title')}"></strong><small th:text="'🕘 ' + ${ev.eventTime ?: ''} + ' · 📍 ' + ${ev.location ?: ''}"></small></span></a>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- EVENTS (own row, when not combined with notices) -->
+  <section th:case="'events'" class="sec"><div class="wrap">
+    <div class="sec-head"><h2 th:text="#{upcoming_events}"></h2><a class="link" th:href="@{/events}" th:text="#{view_all} + ' →'"></a></div>
+    <div class="grid-4"><th:block th:each="ev : ${events}"><a th:replace="~{fragments/layout :: postCard(${ev}, '/post/' + ${ev.id}, '📅 ' + ${@tt.date(ev.eventDate)})}"></a></th:block></div>
+  </div></section>
+
+  <!-- BIRTHDAYS -->
+  <section th:case="'birthdays'" class="sec sec-bday"><div class="wrap">
+    <div class="bday-board">
+      <div class="bday-head"><span class="bday-cake">🎂</span><div><h2 th:text="#{todays_birthdays}"></h2><p th:text="#{birthday_wish}"></p></div><a class="btn btn-light" th:href="@{/birthdays}" th:text="#{view_all}"></a></div>
+      <div class="bday-list">
+        <div th:each="b : ${birthdays}" class="bday"><th:block th:replace="~{fragments/layout :: avatar(${b.photo}, ${@tt.f(b,'name')})}"></th:block>
+          <strong th:text="${@tt.f(b,'name')}"></strong><small th:text="${@tt.f(b,'message') != ''} ? ${@tt.f(b,'message')} : #{happy_birthday}"></small></div>
+        <p th:if="${#lists.isEmpty(birthdays)}" class="bday-none" th:text="#{no_birthdays_today}"></p>
+      </div>
+      <div th:if="${!#lists.isEmpty(soonBirthdays)}" class="bday-soon"><b th:text="#{upcoming_birthdays} + ':'"></b> <span th:each="b : ${soonBirthdays}" th:text="${@tt.f(b,'name')} + ' (' + ${@tt.date(b.nextDate)} + ')'"></span></div>
+    </div>
+  </div></section>
+
+  <!-- GALLERY -->
+  <section th:case="'gallery'" class="sec sec-gallery"><div class="wrap">
+    <div class="sec-head"><h2 th:text="#{latest_gallery}"></h2><a class="link" th:href="@{/gallery}" th:text="#{view_all} + ' →'"></a></div>
+    <div class="masonry">
+      <a th:each="g, st : ${gallery}" th:class="${st.first} ? 'tile big' : 'tile'" th:href="@{/gallery/{id}(id=${g.id})}"><img th:src="@{${@site.cover(g)}}" alt="" loading="lazy">
+        <span><b th:text="${@tt.f(g,'title')}"></b><small th:text="${@tt.cat('gallery', g.category)}"></small></span></a>
+    </div>
+  </div></section>
+
+  <!-- SCHEMES -->
+  <section th:case="'schemes'" class="sec"><div class="wrap">
+    <div class="sec-head"><h2 th:text="#{schemes_for_you}"></h2><a class="link" th:href="@{/schemes}" th:text="#{view_all} + ' →'"></a></div>
+    <div class="grid-3"><th:block th:each="s : ${schemes}"><a th:replace="~{fragments/layout :: postCard(${s}, '/post/' + ${s.id}, '🏛️ ' + #{nav_schemes})}"></a></th:block></div>
+  </div></section>
+
+  <!-- DEVELOPMENT -->
+  <section th:case="'development'" class="sec sec-alt"><div class="wrap">
+    <div class="sec-head"><h2 th:text="#{dev_works}"></h2><a class="link" th:href="@{/development}" th:text="#{view_all} + ' →'"></a></div>
+    <div class="grid-3"><th:block th:each="w : ${works}"><a th:replace="~{fragments/layout :: postCard(${w}, '/post/' + ${w.id}, '<span class=&quot;badge badge-' + (${w.category == 'completed'} ? 'ok' : (${w.category == 'ongoing'} ? 'warn' : 'info')) + '&quot;>' + ${@tt.cat('dev', w.category)} + '</span>')}"></a></th:block></div>
+  </div></section>
+
+  <!-- ADS -->
+  <section th:case="'ads'" class="sec"><div class="wrap">
+    <a th:each="ad : ${bannerAds}" class="ad-banner card" th:href="${ad.linkUrl != null} ? ${ad.linkUrl} : @{/ads}"><img th:src="@{${@site.url(ad.image)}}" th:alt="${@tt.f(ad,'title')}"></a>
+    <th:block th:if="${!#lists.isEmpty(ads)}">
+      <div class="sec-head"><h2 th:text="#{local_ads}"></h2><a class="link" th:href="@{/ads}" th:text="#{view_all} + ' →'"></a></div>
+      <div class="ads-grid"><th:block th:each="ad : ${ads}"><article th:replace="~{fragments/layout :: adCard(${ad})}"></article></th:block></div>
+    </th:block>
+  </div></section>
+
+  <!-- CONTACT STRIP -->
+  <section th:case="'contact'" class="cta-strip"><div class="wrap cta-in">
+    <div><h2 th:text="#{need_help}"></h2><p th:text="'📍 ' + ${@tt.excerpt(@settings.l('office_address'), 120)} + ' · 🕘 ' + ${@settings.l('office_hours')}"></p></div>
+    <div class="hero-btns"><a th:if="${@settings.get('office_phone') != ''}" class="btn btn-light btn-lg" th:href="'tel:' + ${@settings.get('office_phone')}" th:text="'📞 ' + #{call}"></a><a class="btn btn-accent btn-lg" th:href="@{/contact}" th:text="#{nav_contact}"></a></div>
+  </div></section>
+
+</th:block></th:block>
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

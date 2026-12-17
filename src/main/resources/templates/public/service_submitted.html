@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{app_submitted})}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<section class="sec"><div class="wrap narrow center">
+  <div class="card pad-lg success-card">
+    <div class="big-ic">🎉</div>
+    <h1 th:text="#{app_submitted}"></h1>
+    <p th:text="${@tt.f(dt,'name')}"></p>
+    <div class="appno"><span th:text="#{your_app_no}"></span><b id="appno" th:text="${app.appNo}"></b><button class="btn btn-sm btn-ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('appno').textContent);this.textContent='✓'">⧉</button></div>
+    <p class="muted" th:text="#{keep_app_no}"></p>
+    <p><th:block th:text="#{processing_time} + ': '"/><b th:text="${dt.processingDays} + ' ' + #{days}"></b></p>
+    <div class="hero-btns center-row">
+      <a class="btn btn-primary" th:href="@{/track(app_no=${app.appNo},mobile=${app.mobile})}" th:text="#{check_status}"></a>
+      <button class="btn btn-ghost" onclick="window.print()" th:text="'🖨 ' + #{print}"></button>
+    </div>
+  </div>
+</div></section>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

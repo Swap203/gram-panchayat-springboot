@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${@tt.t('Staff Users','कर्मचारी वापरकर्ते')})}"></head>
+<body>
+<th:block th:replace="~{fragments/admin :: side}"></th:block>
+<div class="main">
+  <header th:replace="~{fragments/admin :: top(${@tt.t('Staff Users','कर्मचारी वापरकर्ते')})}"></header>
+  <div class="content">
+    <th:block th:replace="~{fragments/admin :: flash}"></th:block>
+<div class="grid2 wide-left">
+<section class="card"><div class="table-wrap"><table class="table">
+  <thead><tr><th th:text="${@tt.t('Name','नाव')}"></th><th th:text="${@tt.t('Username','वापरकर्ता')}"></th><th th:text="${@tt.t('Role','भूमिका')}"></th><th th:text="${@tt.t('Last login','शेवटचे लॉगिन')}"></th><th></th></tr></thead>
+  <tbody><tr th:each="u : ${users}" th:class="${u.active} ? '' : 'muted'"><td><b th:text="${u.fullName}"></b><br><small th:text="${u.designation}"></small></td><td th:text="${u.username}"></td>
+    <td th:text="${@tt.role(u.role)} + (${u.active} ? '' : ' (' + ${@tt.t('disabled','बंद')} + ')')"></td><td th:text="${@tt.dateTime(u.lastLoginAt)}"></td><td><a class="btn btn-sm" th:href="@{/admin/users(edit=${u.id})}">✏️</a></td></tr></tbody>
+</table></div>
+<div class="help pad" th:text="${@tt.t('Roles: Administrator – everything. Approving Officer – verify, approve/reject, generate & cancel certificates, content. Operator/Clerk – verify applications, request documents, mark ready for collection, manage content.','भूमिका: प्रशासक – सर्व. मंजूरी अधिकारी – पडताळणी, मंजूर/नामंजूर, दाखला तयार/रद्द, मजकूर. ऑपरेटर/लिपिक – पडताळणी, कागदपत्रे मागणे, घेण्यासाठी तयार, मजकूर.')}"></div></section>
+<form method="post" class="card form" th:action="@{/admin/users}">
+  <h2 th:text="${edit != null} ? ${@tt.t('Edit user','वापरकर्ता संपादन')} : ${@tt.t('Add user','नवीन वापरकर्ता')}"></h2>
+  <input type="hidden" name="id" th:value="${edit != null} ? ${edit.id} : 0">
+  <label th:if="${edit == null}"><th:block th:text="${@tt.t('Username','वापरकर्ता नाव')}"/><input name="username" required pattern="[a-z0-9._-]{3,60}"></label>
+  <label><th:block th:text="${@tt.t('Full name','पूर्ण नाव')}"/><input name="full_name" required th:value="${edit != null} ? ${edit.fullName} : ''"></label>
+  <label><th:block th:text="${@tt.t('Designation (printed on certificates)','पद (दाखल्यावर छापले जाते)')}"/><input name="designation" th:value="${edit != null} ? ${edit.designation} : ''"></label>
+  <label><th:block th:text="${@tt.t('Role','भूमिका')}"/><select name="role"><option th:each="r : ${ {'admin','officer','operator'} }" th:value="${r}" th:selected="${(edit != null ? edit.role : 'operator') == r}" th:text="${@tt.role(r)}"></option></select></label>
+  <label><th:block th:text="${edit != null} ? ${@tt.t('New password (leave blank to keep)','नवीन पासवर्ड (बदलायचा नसल्यास रिकामे ठेवा)')} : ${@tt.t('Password (8+)','पासवर्ड (८+)')}"/><input type="password" name="password" minlength="8" th:required="${edit == null}" autocomplete="new-password"></label>
+  <label class="check"><input type="checkbox" name="active" value="1" th:checked="${edit == null or edit.active}"> <span th:text="${@tt.t('Active','सक्रिय')}"></span></label>
+  <button class="btn btn-primary" th:text="${@tt.t('Save','जतन करा')}"></button> <a th:if="${edit != null}" class="btn" th:href="@{/admin/users}" th:text="${@tt.t('Cancel','रद्द')}"></a>
+  <p class="help" th:text="${@tt.t('New users and password resets must change their password at first login.','नवीन वापरकर्ते व रीसेट पासवर्ड पहिल्या लॉगिनला बदलणे आवश्यक.')}"></p>
+</form>
+</div>
+
+  </div>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

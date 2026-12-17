@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${@tt.t('Complaints, Suggestions & Messages','तक्रारी, सूचना व संदेश')})}"></head>
+<body>
+<th:block th:replace="~{fragments/admin :: side}"></th:block>
+<div class="main">
+  <header th:replace="~{fragments/admin :: top(${@tt.t('Complaints, Suggestions & Messages','तक्रारी, सूचना व संदेश')})}"></header>
+  <div class="content">
+    <th:block th:replace="~{fragments/admin :: flash}"></th:block>
+<div class="chips"><a th:class="${kind == ''} ? 'btn btn-sm btn-primary' : 'btn btn-sm'" th:href="@{/admin/messages}" th:text="${@tt.t('All','सर्व')}"></a>
+  <a th:class="${kind == 'complaint'} ? 'btn btn-sm btn-primary' : 'btn btn-sm'" th:href="@{/admin/messages(kind='complaint')}" th:text="${@tt.t('Complaints','तक्रारी')}"></a>
+  <a th:class="${kind == 'suggestion'} ? 'btn btn-sm btn-primary' : 'btn btn-sm'" th:href="@{/admin/messages(kind='suggestion')}" th:text="${@tt.t('Suggestions','सूचना')}"></a>
+  <a th:class="${kind == 'contact'} ? 'btn btn-sm btn-primary' : 'btn btn-sm'" th:href="@{/admin/messages(kind='contact')}" th:text="${@tt.t('Enquiries','चौकशी')}"></a></div>
+<section th:each="x : ${items}" th:class="${x.status == 'NEW'} ? 'card msg new' : 'card msg'">
+  <div class="msg-head"><b th:text="${x.subject != null} ? ${x.subject} : '—'"></b><span class="badge" th:text="${x.kind}"></span><span th:class="'badge badge-' + (${x.status == 'NEW'} ? 'warn' : (${x.status == 'CLOSED'} ? 'ok' : 'info'))" th:text="${x.status}"></span><small class="muted" th:text="${@tt.dateTime(x.createdAt)}"></small></div>
+  <p><b th:text="${x.name}"></b> <th:block th:if="${x.mobile != null}">· 📞 <a th:href="'tel:' + ${x.mobile}" th:text="${x.mobile}"></a></th:block> <th:block th:if="${x.ward != null}" th:text="'· ' + ${@tt.t('Ward','प्रभाग')} + ' ' + ${x.ward}"/></p>
+  <p th:utext="${@tt.nl(x.message)}"></p>
+  <form method="post" th:action="@{/admin/messages/{id}(id=${x.id})}" class="inline-form">
+    <select name="status"><option th:each="s : ${ {'NEW','IN_PROGRESS','CLOSED'} }" th:value="${s}" th:selected="${x.status == s}" th:text="${s}"></option></select>
+    <input name="reply" th:value="${x.reply}" th:placeholder="${@tt.t('Internal note / action taken','अंतर्गत नोंद / केलेली कार्यवाही')}">
+    <button class="btn btn-sm btn-primary" th:text="${@tt.t('Update','अद्ययावत')}"></button></form>
+</section>
+<p th:if="${items.empty}" class="muted card" th:text="${@tt.t('No messages.','संदेश नाहीत.')}"></p>
+<nav th:replace="~{fragments/admin :: pager(${items})}"></nav>
+
+  </div>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

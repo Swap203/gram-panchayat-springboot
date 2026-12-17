@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{track_title})}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<section th:replace="~{fragments/layout :: pageHead(#{track_title}, null, null, null)}"></section>
+<section class="sec"><div class="wrap narrow-lg">
+  <form class="card pad-lg form track-form" method="post" th:action="@{/track}">
+    <div class="row3">
+      <label><th:block th:text="#{app_no}"/><input name="app_no" required th:value="${no}" placeholder="GP26000001" style="text-transform:uppercase"></label>
+      <label><th:block th:text="#{mobile}"/><input name="mobile" required inputmode="numeric" maxlength="10" th:value="${mobile}"></label>
+      <button class="btn btn-primary" th:text="#{check_status}"></button>
+    </div>
+  </form>
+  <div th:if="${searched and app == null}" class="alert alert-error" th:text="#{app_not_found}"></div>
+  <div th:if="${app != null}" class="card pad-lg mt" th:with="pos=${app.status == 'PENDING_DOCUMENTS' ? 1 : flow.indexOf(app.status)}">
+    <div class="track-head"><div><span class="muted" th:text="#{app_no}"></span><h2 th:text="${app.appNo}"></h2><p th:text="${@tt.f(dt,'name')} + ' · ' + ${app.fullName}"></p></div>
+      <span th:class="'badge badge-' + ${@tt.badge(app.status)}" th:text="${@tt.status(app.status)}"></span></div>
+    <div th:if="${app.status == 'REJECTED'}" class="alert alert-error" th:text="#{st_rejected} + (${app.remarks != null} ? ': ' + ${app.remarks} : '')"></div>
+    <th:block th:unless="${app.status == 'REJECTED'}">
+      <ol class="progress"><li th:each="s, st : ${flow}" th:class="(${pos >= 0 and st.index <= pos} ? 'done ' : '') + (${st.index == pos} ? 'cur' : '')"><span th:text="${st.count}"></span><th:block th:text="${@tt.status(s)}"/></li></ol>
+      <div th:if="${app.status == 'PENDING_DOCUMENTS'}" class="alert alert-warning" th:text="'⚠️ ' + #{st_pending_documents} + ': ' + ${app.remarks}"></div>
+    </th:block>
+    <div th:if="${cert != null}" class="alert alert-success">✅ <th:block th:text="#{cert_ready} + ' ' + #{cert_no} + ': '"/><b th:text="${cert.certNo}"></b>.
+      <a th:if="${@settings.on('citizen_download')}" class="btn btn-sm btn-primary" th:href="@{/track/certificate/{id}(id=${app.id})}" target="_blank" th:text="#{download_cert}"></a>
+      <th:block th:unless="${@settings.on('citizen_download')}" th:text="#{cert_collect}"/></div>
+    <h3 th:text="#{status_history}"></h3>
+    <ul class="timeline"><li th:each="h : ${history}"><b th:text="${@tt.status(h.status)}"></b><small th:text="${@tt.dateTime(h.createdAt)}"></small><p th:if="${h.remarks != null and h.status != 'DOCUMENT_GENERATED'}" th:text="${h.remarks}"></p></li></ul>
+    <p class="muted small" th:text="#{applied_on} + ': ' + ${@tt.dateTime(app.createdAt)}"></p>
+  </div>
+</div></section>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html th:lang="${pages[0]}" xmlns:th="http://www.thymeleaf.org" th:with="ui=${@tt.mr()}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="${cert.certNo}">Certificate</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi&family=Mukta:wght@400;600;700&display=swap">
+<link rel="stylesheet" th:href="@{/css/certificate.css}">
+<style th:utext="':root{--p:' + ${@theme.primary()} + ';--s:' + ${@theme.secondary()} + '}'"></style>
+</head>
+<body>
+<div class="toolbar">
+  <a th:each="a : ${avail}" th:href="'?l=' + ${a}" th:class="${l == a} ? 'on'" th:text="${a == 'mr'} ? 'मराठी' : 'English'"></a>
+  <a th:if="${#lists.size(avail) == 2}" href="?l=both" th:class="${l == 'both'} ? 'on'" th:text="${ui} ? 'दोन्ही' : 'Both'"></a>
+  <button onclick="window.print()" th:text="${ui} ? '🖨 प्रिंट / PDF जतन करा' : '🖨 Print / Save as PDF'"></button>
+  <a th:if="${isAdmin}" th:href="@{${backUrl}}" th:text="${ui} ? '← मागे' : '← Back'"></a>
+</div>
+<div th:if="${cert.revoked}" class="void" th:text="${ui} ? 'रद्द' : 'CANCELLED'"></div>
+<main class="sheet" th:each="pl : ${pages}" th:lang="${pl}" th:with="mr=${pl == 'mr'}">
+  <div class="frame">
+    <header class="c-head">
+      <img th:if="${@settings.get('logo') != ''}" th:src="@{${@site.url(@settings.get('logo'))}}" class="c-logo" alt="">
+      <div th:unless="${@settings.get('logo') != ''}" class="c-logo c-emb">🏛️</div>
+      <div class="c-org">
+        <small th:text="${mr} ? 'महाराष्ट्र शासन' : 'Government of Maharashtra'"></small>
+        <h1 th:text="${@settings.in('gp_name', pl)}"></h1>
+        <p th:text="(${@settings.in('taluka', pl) != ''} ? (${mr} ? 'ता. ' : 'Tal. ') + ${@settings.in('taluka', pl)} + ', ' : '') + (${@settings.in('district', pl) != ''} ? (${mr} ? 'जि. ' : 'Dist. ') + ${@settings.in('district', pl)} : '') + (${@settings.get('pin') != ''} ? ' - ' + ${@settings.get('pin')} : '')"></p>
+        <p class="c-contact" th:if="${@settings.get('office_phone') != '' or @settings.get('office_email') != ''}" th:text="${@settings.get('office_phone')} + ' ' + ${@settings.get('office_email')}"></p>
+      </div>
+      <div class="c-logo"></div>
+    </header>
+    <div class="c-ref"><span><th:block th:text="${mr} ? 'दाखला क्र.: ' : 'Certificate No.: '"/><b th:text="${cert.certNo}"></b></span><span><th:block th:text="${mr} ? 'दिनांक: ' : 'Date: '"/><b th:text="${@tt.dmy(cert.issuedAt)}"></b></span></div>
+    <h2 class="c-title" th:text="${mr and dt.nameMr != null} ? ${dt.nameMr} : ${dt.nameEn}"></h2>
+    <section class="c-body" th:utext="${bodies.get(pl)}"></section>
+    <p class="c-app" th:text="(${mr} ? 'संदर्भ क्र. ' : 'Reference No. ') + ${app.appNo}"></p>
+    <footer class="c-foot">
+      <div class="c-qr">
+        <img th:if="${qr != ''}" th:src="${qr}" alt="QR" style="width:96px;height:96px;display:block;margin-bottom:4px">
+        <small><th:block th:text="(${mr} ? 'पडताळणी: ' : 'Verify at: ') + ${host} + '/verify'"/><br><th:block th:text="${mr} ? 'कोड: ' : 'Code: '"/><b th:text="${cert.verifyCode}"></b></small>
+      </div>
+      <div class="c-seal" th:text="${mr} ? 'शिक्का' : 'Seal'"></div>
+      <div class="c-sign"><div class="line"></div><b th:text="${@settings.in('signatory', pl)}"></b><span th:text="${@settings.in('gp_name', pl)}"></span></div>
+    </footer>
+    <p class="c-note" th:text="${@settings.in('cert_footer', pl)}"></p>
+  </div>
+</main>
+</body></html>

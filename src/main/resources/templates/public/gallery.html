@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav_gallery})}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<section th:replace="~{fragments/layout :: pageHead(#{nav_gallery}, null, null, null)}"></section>
+<section class="sec"><div class="wrap">
+  <div class="chips">
+    <a th:class="${cat == ''} ? 'chip on' : 'chip'" th:href="@{/gallery}" th:text="#{all}"></a>
+    <th:block th:each="c : ${@tt.options('gallery')}"><a th:if="${counts.containsKey(c.key)}" th:class="${cat == c.key} ? 'chip on' : 'chip'" th:href="@{/gallery(cat=${c.key})}"><th:block th:text="${c.value}"/> <small th:text="${counts.get(c.key)}"></small></a></th:block>
+  </div>
+  <p th:if="${items.empty}" class="muted center pad" th:text="#{no_records}"></p>
+  <div class="album-grid">
+    <a th:each="g : ${items}" class="tile album" th:href="@{/gallery/{id}(id=${g.id})}"><img th:src="@{${@site.cover(g)}}" alt="" loading="lazy">
+      <span><b th:text="${@tt.f(g,'title')}"></b><small th:text="${@tt.cat('gallery', g.category)} + (${g.eventDate != null} ? ' · ' + ${@tt.date(g.eventDate)} : '') + ' · ' + ${@site.mediaCount(g.id)} + ' ' + #{photos}"></small></span></a>
+  </div>
+  <nav th:replace="~{fragments/layout :: pager(${items})}"></nav>
+</div></section>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>

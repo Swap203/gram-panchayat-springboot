@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin :: head(${@tt.t('Manual Certificate','प्रत्यक्ष दाखला')} + ' – ' + ${@tt.f(dt,'name')})}"></head>
+<body>
+<th:block th:replace="~{fragments/admin :: side}"></th:block>
+<div class="main">
+  <header th:replace="~{fragments/admin :: top(${@tt.t('Manual Certificate','प्रत्यक्ष दाखला')} + ' – ' + ${@tt.f(dt,'name')})}"></header>
+  <div class="content">
+    <th:block th:replace="~{fragments/admin :: flash}"></th:block>
+<form method="post" class="form manual-form" id="manualForm" th:action="@{/admin/manual-certificate/{c}(c=${dt.code})}">
+  <section class="card">
+    <div class="card-head"><h2 th:text="'✍️ ' + ${@tt.f(dt,'name')}"></h2><a th:href="@{/admin/manual-certificate}" th:text="'← ' + ${@tt.t('Other certificate','इतर दाखला')}"></a></div>
+    <div class="lang-pick">
+      <span th:text="${@tt.t('Prepare certificate in','दाखल्याची भाषा')} + ':'"></span>
+      <label class="radio-card"><input type="radio" name="cert_lang" value="mr" th:checked="${st.lang == 'mr'}"> <span>मराठी</span></label>
+      <label class="radio-card"><input type="radio" name="cert_lang" value="en" th:checked="${st.lang == 'en'}"> <span>English</span></label>
+      <label class="radio-card"><input type="radio" name="cert_lang" value="both" th:checked="${st.lang == 'both'}"> <span th:text="${@tt.t('Both (2 pages)','दोन्ही (२ पाने)')}"></span></label>
+    </div>
+    <p class="help both-hint" th:text="${@tt.t('With “Both”, write names and text in Marathi for the Marathi certificate and in English for the English one.','“दोन्ही” निवडल्यास मराठी दाखल्यासाठी नावे व मजकूर मराठीत आणि इंग्रजी दाखल्यासाठी इंग्रजीत लिहा.')}"></p>
+  </section>
+
+  <section class="card">
+    <h2 th:text="${@tt.t('Applicant details','अर्जदाराची माहिती')}"></h2>
+    <th:block th:each="fd : ${common}"><div th:replace="~{admin/_manual_fragments :: dualRow(${fd})}"></div></th:block>
+    <div class="grid3">
+      <label><th:block th:text="${@tt.t('Mobile (optional)','मोबाईल (ऐच्छिक)')}"/><input name="mobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" th:value="${st.one('mobile')}"></label>
+      <label><th:block th:text="${@tt.t('Ward','प्रभाग')}"/><input name="ward" maxlength="30" th:value="${st.one('ward')}"></label>
+      <label><th:block th:text="'Aadhaar ' + (${dt.aadhaarRequired} ? '*' : ${@tt.t('(optional – only last 4 digits stored)','(ऐच्छिक – फक्त शेवटचे ४ अंक)')})"/><input name="aadhaar" inputmode="numeric" maxlength="14" autocomplete="off" th:value="${st.one('aadhaar')}"></label>
+    </div>
+  </section>
+
+  <section class="card" th:if="${!#lists.isEmpty(extra)}">
+    <h2 th:text="${@tt.t('Certificate details','दाखल्याचा तपशील')}"></h2>
+    <th:block th:each="fd : ${extra}">
+      <div th:if="${fd.type() == 'date'}" class="dual-row"><div class="dual-label" th:text="${fd.label(@tt.mr())} + (${fd.required()} ? ' *' : '')"></div>
+        <label class="dual-date"><input type="date" th:name="'v[' + ${fd.key()} + '][date]'" th:value="${st.one(fd.key())}"></label></div>
+      <th:block th:unless="${fd.type() == 'date'}"><div th:replace="~{admin/_manual_fragments :: dualRow(${fd})}"></div></th:block>
+    </th:block>
+  </section>
+
+  <section class="card">
+    <label><th:block th:text="${@tt.t('Internal note (not printed) – e.g. register entry no., documents seen','अंतर्गत नोंद (छापली जाणार नाही) – उदा. नोंदवही क्र., पाहिलेली कागदपत्रे')}"/><textarea name="note" rows="2" th:text="${st.note}"></textarea></label>
+    <div class="form-actions"><button class="btn btn-primary" name="action" value="preview" th:text="'👁 ' + (${bodies != null} ? ${@tt.t('Update preview','पूर्वावलोकन अद्ययावत करा')} : ${@tt.t('Preview certificate','दाखल्याचे पूर्वावलोकन')})"></button></div>
+  </section>
+
+  <section class="card preview-card" id="preview" th:if="${bodies != null}">
+    <h2 th:text="'👁 ' + ${@tt.t('Preview – click on the text to correct it','पूर्वावलोकन – मजकूर दुरुस्त करण्यासाठी त्यावर क्लिक करा')}"></h2>
+    <p class="help" th:text="${@tt.t('{{cert_no}} and {{app_no}} are replaced by the real numbers when you issue.','{{cert_no}} व {{app_no}} दाखला दिल्यावर खऱ्या क्रमांकाने बदलले जातील.')}"></p>
+    <div class="preview-grid">
+      <div th:each="b : ${bodies}">
+        <div class="preview-head"><span class="lg" th:text="${b.key == 'mr'} ? 'मराठी' : 'English'"></span> <b th:text="${b.key == 'mr' and dt.nameMr != null} ? ${dt.nameMr} : ${dt.nameEn}"></b></div>
+        <div class="cert-preview" contenteditable="true" th:attr="data-for='body_' + ${b.key}" th:lang="${b.key}" th:utext="${b.value}"></div>
+        <textarea th:name="'body[' + ${b.key} + ']'" th:id="'body_' + ${b.key}" hidden th:text="${b.value}"></textarea>
+      </div>
+    </div>
+    <p class="stale-msg" hidden th:text="'⚠️ ' + ${@tt.t('You changed the form after the preview. Click “Update preview” before issuing.','पूर्वावलोकनानंतर अर्जात बदल केला. दाखला देण्यापूर्वी “पूर्वावलोकन अद्ययावत करा” वर क्लिक करा.')}"></p>
+    <div class="form-actions"><button class="btn btn-success" name="action" value="issue" id="issueBtn" th:text="'📜 ' + ${@tt.t('Issue certificate','दाखला द्या')}"></button></div>
+  </section>
+</form>
+
+
+<script th:inline="javascript">
+(function(){
+  var f=document.getElementById('manualForm');
+  function langs(){var c=f.querySelector('input[name=cert_lang]:checked');return c?c.value:'mr';}
+  function show(){var l=langs();
+    f.querySelectorAll('.dual').forEach(function(el){el.hidden=!(l==='both'||el.dataset.l===l);});
+    f.querySelectorAll('.dual .lg').forEach(function(el){el.style.display=(l==='both')?'':'none';});
+    f.querySelector('.both-hint').hidden=(l!=='both');}
+  var prev=document.getElementById('preview');
+  function stale(){if(!prev)return;prev.querySelector('.stale-msg').hidden=false;document.getElementById('issueBtn').disabled=true;}
+  f.querySelectorAll('input[name=cert_lang]').forEach(function(r){r.addEventListener('change',function(){show();stale();});});
+  show();
+  if(prev){f.querySelectorAll('section:not(.preview-card) input, section:not(.preview-card) textarea').forEach(function(el){if(el.name!=='note')el.addEventListener('input',stale);});prev.scrollIntoView({behavior:'smooth'});}
+  var confirmMsg=/*[[${@tt.t('Issue this certificate now? A certificate number will be assigned.','आता हा दाखला द्यायचा? दाखला क्रमांक दिला जाईल.')}]]*/ 'Issue?';
+  f.addEventListener('submit',function(e){
+    f.querySelectorAll('.cert-preview').forEach(function(d){document.getElementById(d.dataset.for).value=d.innerHTML;});
+    if(e.submitter&&e.submitter.value==='issue'&&!confirm(confirmMsg))e.preventDefault();
+  });
+})();
+</script>
+
+  </div>
+</div>
+<th:block th:replace="~{fragments/admin :: scripts}"></th:block>
+</body>
+</html>

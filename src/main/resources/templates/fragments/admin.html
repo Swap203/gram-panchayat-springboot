@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' · ' + ${@settings.l('gp_name')}">Admin</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+  <style th:utext="${@theme.cssVars()}"></style>
+</head>
+
+<th:block th:fragment="side">
+<aside class="side" id="side">
+  <a class="side-brand" th:href="@{/admin}"><span>🏛️</span><div><b th:text="${@settings.l('gp_name')}"></b><small th:text="${@tt.t('Admin Panel','प्रशासन पॅनेल')}"></small></div></a>
+  <div class="side-group" th:text="${@tt.t('Main','मुख्य')}"></div>
+  <a th:class="${currentPath == '/admin'} ? 'side-link on' : 'side-link'" th:href="@{/admin}"><span>📊</span><th:block th:text="${@tt.t('Dashboard','डॅशबोर्ड')}"/></a>
+  <a th:class="${#strings.startsWith(currentPath,'/admin/applications')} ? 'side-link on' : 'side-link'" th:href="@{/admin/applications}"><span>📥</span><th:block th:text="${@tt.t('Applications','अर्ज')}"/></a>
+  <a th:if="${@auth.isOfficer()}" th:class="${#strings.startsWith(currentPath,'/admin/manual-certificate')} ? 'side-link on' : 'side-link'" th:href="@{/admin/manual-certificate}"><span>✍️</span><th:block th:text="${@tt.t('Manual Certificate','प्रत्यक्ष दाखला')}"/></a>
+  <a th:class="${#strings.startsWith(currentPath,'/admin/certificates')} ? 'side-link on' : 'side-link'" th:href="@{/admin/certificates}"><span>📜</span><th:block th:text="${@tt.t('Certificates','दाखले')}"/></a>
+  <a th:class="${#strings.startsWith(currentPath,'/admin/reports')} ? 'side-link on' : 'side-link'" th:href="@{/admin/reports}"><span>📈</span><th:block th:text="${@tt.t('Reports','अहवाल')}"/></a>
+  <a th:class="${#strings.startsWith(currentPath,'/admin/messages')} ? 'side-link on' : 'side-link'" th:href="@{/admin/messages}"><span>💬</span><th:block th:text="${@tt.t('Complaints & Messages','तक्रारी व संदेश')}"/></a>
+  <div class="side-group" th:text="${@tt.t('Website content','वेबसाइट मजकूर')}"></div>
+  <th:block th:each="e : ${@content.all().values()}">
+    <a th:if="${@auth.hasAny(e.roles())}" th:class="${#strings.startsWith(currentPath,'/admin/manage/' + e.key())} ? 'side-link on' : 'side-link'"
+       th:href="@{/admin/manage/{k}(k=${e.key()})}"><span th:text="${e.icon()}"></span><th:block th:text="${e.label(@tt.mr())}"/></a>
+  </th:block>
+  <div class="side-group" th:text="${@tt.t('Settings','सेटिंग्ज')}"></div>
+  <th:block th:if="${@auth.isAdmin()}">
+    <a th:class="${#strings.startsWith(currentPath,'/admin/theme')} ? 'side-link on' : 'side-link'" th:href="@{/admin/theme}"><span>🎨</span><th:block th:text="${@tt.t('Theme & Layout','थीम व मांडणी')}"/></a>
+    <a th:class="${#strings.startsWith(currentPath,'/admin/settings')} ? 'side-link on' : 'side-link'" th:href="@{/admin/settings}"><span>⚙️</span><th:block th:text="${@tt.t('Village & Office Info','गाव व कार्यालय माहिती')}"/></a>
+    <a th:class="${#strings.startsWith(currentPath,'/admin/users')} ? 'side-link on' : 'side-link'" th:href="@{/admin/users}"><span>🔐</span><th:block th:text="${@tt.t('Staff Users','कर्मचारी वापरकर्ते')}"/></a>
+  </th:block>
+  <a th:class="${#strings.startsWith(currentPath,'/admin/password')} ? 'side-link on' : 'side-link'" th:href="@{/admin/password}"><span>🔑</span><th:block th:text="${@tt.t('Change Password','पासवर्ड बदला')}"/></a>
+</aside>
+</th:block>
+
+<header th:fragment="top(title)" class="top" th:with="u=${@auth.current()}">
+  <button class="burger" type="button" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
+  <h1 th:text="${title}"></h1>
+  <div class="top-r">
+    <a th:href="@{/}" target="_blank" class="btn btn-sm btn-ghost" th:text="'🌐 ' + ${@tt.t('View website','वेबसाइट पहा')}"></a>
+    <a th:href="${@tt.qs(queryString, 'lang', @tt.other())}" class="btn btn-sm btn-accent" th:text="${@tt.mr()} ? 'English' : 'मराठी'"></a>
+    <span class="who" th:if="${u != null}"><b th:text="${u.fullName}"></b><small th:text="${@tt.role(u.role)}"></small></span>
+    <form th:action="@{/admin/logout}" method="post" style="margin:0"><button class="btn btn-sm" th:text="${@tt.t('Logout','बाहेर पडा')}"></button></form>
+  </div>
+</header>
+
+<th:block th:fragment="flash">
+  <div th:if="${flash != null}"><div th:each="f : ${flash}" th:class="'alert alert-' + ${f[0]}" th:text="${f[1]}"></div></div>
+</th:block>
+
+<th:block th:fragment="scripts">
+<script>
+document.querySelectorAll('form[data-confirm]').forEach(function(f){f.addEventListener('submit',function(e){if(!window.confirm(f.dataset.confirm))e.preventDefault();});});
+</script>
+</th:block>
+
+<nav th:fragment="pager(page)" class="pager" th:if="${page.totalPages > 1}">
+  <a th:each="i : ${@tt.range(1, page.totalPages)}" th:class="${i == page.number + 1} ? 'on'" th:href="${@tt.qs(queryString, 'page', i)}" th:text="${i}"></a>
+</nav>
+</html>

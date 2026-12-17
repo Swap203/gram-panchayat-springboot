@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html th:lang="${@tt.lang()}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav_birthdays})}"></head>
+<body th:class="${@theme.bodyClasses()} + ' lang-' + ${@tt.lang()}">
+<th:block th:replace="~{fragments/layout :: header}"></th:block>
+<main id="main">
+<section th:replace="~{fragments/layout :: pageHead(#{nav_birthdays}, null, null, null)}"></section>
+<section class="sec"><div class="wrap">
+  <div class="bday-board">
+    <div class="bday-head"><span class="bday-cake">🎂</span><div><h2 th:text="#{todays_birthdays}"></h2><p th:text="#{birthday_wish}"></p></div></div>
+    <div class="bday-list">
+      <div th:each="b : ${today}" class="bday"><th:block th:replace="~{fragments/layout :: avatar(${b.photo}, ${@tt.f(b,'name')})}"></th:block>
+        <strong th:text="${@tt.f(b,'name')}"></strong><small th:text="${b.ward}"></small><em th:text="${@tt.f(b,'message') != ''} ? ${@tt.f(b,'message')} : #{happy_birthday}"></em></div>
+      <p th:if="${#lists.isEmpty(today)}" class="bday-none" th:text="#{no_birthdays_today}"></p>
+    </div>
+  </div>
+  <h2 class="mt" th:text="#{upcoming_birthdays}"></h2>
+  <div class="people">
+    <div th:each="b : ${upcoming}" class="card person"><th:block th:replace="~{fragments/layout :: avatar(${b.photo}, ${@tt.f(b,'name')})}"></th:block>
+      <h3 th:text="${@tt.f(b,'name')}"></h3><span class="role" th:text="'🎈 ' + ${@tt.date(b.nextDate)}"></span><span class="small muted" th:text="${b.ward}"></span></div>
+  </div>
+  <p th:if="${#lists.isEmpty(upcoming)}" class="muted" th:text="#{no_records}"></p>
+</div></section>
+
+</main>
+<th:block th:replace="~{fragments/layout :: footer}"></th:block>
+</body>
+</html>
