@@ -7,3 +7,9 @@ jobs:
         steps:
             - name: job1
               run: echo "My First Workflow"
+
+    second-job:
+        runs-on: ubuntu-latest
+        steps:
+            - name: bye
+              run: echo "Exiting..."
